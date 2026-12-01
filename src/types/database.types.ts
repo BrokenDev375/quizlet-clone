@@ -51,3 +51,24 @@ export interface SetStudySession {
   last_batch_index?: number
   updated_at?: string
 }
+
+export type FolderColor = 'indigo' | 'blue' | 'emerald' | 'amber' | 'rose' | 'purple'
+
+export interface Folder {
+  id: string
+  owner_id: string
+  name: string
+  description: string | null
+  color: FolderColor | string
+  created_at: string
+  updated_at: string
+  set_count?: number
+  folder_sets?: { set_id: string }[]
+}
+
+export interface FolderSet {
+  id: string
+  folder_id: string
+  set_id: string
+  added_at: string
+}

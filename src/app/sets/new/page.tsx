@@ -10,6 +10,8 @@ import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent } from '@/components/ui/card'
 import { packCardDefinition } from '@/lib/quiz/card-serialization'
 import { insertCardsInBatches } from '@/lib/quiz/cards-service'
+import { Folder } from '@/types/database.types'
+import { fetchUserFolders, addSetToFolder, getFolderColorStyle } from '@/lib/folders/folder-service'
 import { 
   Plus, 
   Trash2, 
@@ -22,6 +24,8 @@ import {
   Loader2, 
   AlertCircle,
   Wand2,
+  Folder as FolderIcon,
+  Check,
 } from 'lucide-react'
 import Link from 'next/link'
 import QuickImportModal, { ParsedCardItem } from '@/components/QuickImportModal'
@@ -47,6 +51,8 @@ export default function NewSetPage() {
   const [loading, setLoading] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [user, setUser] = useState<any>(null)
+  const [folders, setFolders] = useState<Folder[]>([])
+  const [selectedFolderIds, setSelectedFolderIds] = useState<string[]>([])
   const router = useRouter()
   const supabase = createClient()
 
@@ -57,10 +63,25 @@ export default function NewSetPage() {
         router.push('/login?next=/sets/new')
       } else {
         setUser(user)
+        const { folders: userFolders } = await fetchUserFolders(supabase, user.id)
+        setFolders(userFolders)
+
+        if (typeof window !== 'undefined') {
+          const initialFolderId = new URLSearchParams(window.location.search).get('folderId')
+          if (initialFolderId && userFolders.some((f) => f.id === initialFolderId)) {
+            setSelectedFolderIds([initialFolderId])
+          }
+        }
       }
     }
     checkAuth()
   }, [])
+
+  const toggleFolderSelection = (folderId: string) => {
+    setSelectedFolderIds((prev) =>
+      prev.includes(folderId) ? prev.filter((id) => id !== folderId) : [...prev, folderId]
+    )
+  }
 
   const handleAddCard = () => {
     setCards([
@@ -168,6 +189,13 @@ export default function NewSetPage() {
 
       // 2. Insert Cards theo từng batch an toàn (tránh timeout/quá tải payload khi tạo hàng nghìn thẻ)
       await insertCardsInBatches(supabase, setData.id, validCards, 500)
+
+      // 3. Gắn học phần vào các thư mục đã chọn (nếu có)
+      if (selectedFolderIds.length > 0) {
+        await Promise.all(
+          selectedFolderIds.map((folderId) => addSetToFolder(supabase, folderId, setData.id))
+        )
+      }
 
       router.push(`/sets/${setData.id}`)
       router.refresh()
@@ -293,6 +321,40 @@ export default function NewSetPage() {
               )}
             </button>
           </div>
+
+          {folders.length > 0 && (
+            <div className="space-y-2 pt-1">
+              <p className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
+                <FolderIcon className="size-3.5" />
+                Thêm vào thư mục <span className="font-normal">(tùy chọn)</span>
+              </p>
+              <div className="flex items-center gap-2 flex-wrap">
+                {folders.map((folder) => {
+                  const selected = selectedFolderIds.includes(folder.id)
+                  const colorStyle = getFolderColorStyle(folder.color)
+                  return (
+                    <button
+                      key={folder.id}
+                      type="button"
+                      onClick={() => toggleFolderSelection(folder.id)}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition ${
+                        selected
+                          ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                          : `bg-card text-foreground border-border hover:border-indigo-500/50`
+                      }`}
+                    >
+                      {selected ? (
+                        <Check className="size-3 stroke-[3]" />
+                      ) : (
+                        <FolderIcon className={`size-3 ${colorStyle.text}`} />
+                      )}
+                      <span className="max-w-[160px] truncate">{folder.name}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Card Editor List */}

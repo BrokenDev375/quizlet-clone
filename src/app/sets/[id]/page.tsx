@@ -8,6 +8,7 @@ import { FlashcardSet, Card as CardType, SetStudySession } from '@/types/databas
 import { unpackCardContent } from '@/lib/quiz/card-serialization'
 import { fetchAllCards } from '@/lib/quiz/cards-service'
 import { getStudySession, saveStudySession, clearStudySession } from '@/lib/quiz/study-session'
+import AddToFolderModal from '@/components/folders/AddToFolderModal'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
@@ -39,6 +40,7 @@ import {
   Play,
   RotateCcw,
   ArrowRight,
+  FolderPlus,
 } from 'lucide-react'
 
 export default function SetDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -54,6 +56,7 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
   const [isShuffled, setIsShuffled] = useState(false)
   const [flippedSide, setFlippedSide] = useState<'term' | 'definition'>('term') // start with term
   const [savedSession, setSavedSession] = useState<SetStudySession | null>(null)
+  const [folderModalOpen, setFolderModalOpen] = useState(false)
   const router = useRouter()
   const supabase = createClient()
 
@@ -223,17 +226,29 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
           )}
         </div>
 
-        {/* Action Controls for Owner */}
-        {isOwner && (
-          <div className="flex items-center gap-2">
-            <Link href={`/sets/${setId}/edit`}>
-              <Button variant="outline" size="sm" className="gap-1.5">
-                <Edit3 className="size-4" /> Sửa
-              </Button>
-            </Link>
-            <Button variant="outline" size="sm" onClick={handleDeleteSet} className="text-destructive hover:bg-destructive/10">
-              <Trash2 className="size-4" />
+        {/* Action Controls */}
+        {user && (
+          <div className="flex items-center gap-2 flex-wrap">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setFolderModalOpen(true)}
+              className="gap-1.5 border-indigo-500/30 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/10"
+            >
+              <FolderPlus className="size-4" /> Lưu vào thư mục
             </Button>
+            {isOwner && (
+              <>
+                <Link href={`/sets/${setId}/edit`}>
+                  <Button variant="outline" size="sm" className="gap-1.5">
+                    <Edit3 className="size-4" /> Sửa
+                  </Button>
+                </Link>
+                <Button variant="outline" size="sm" onClick={handleDeleteSet} className="text-destructive hover:bg-destructive/10">
+                  <Trash2 className="size-4" />
+                </Button>
+              </>
+            )}
           </div>
         )}
       </div>
@@ -631,6 +646,17 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
           ))}
         </div>
       </div>
+
+      {/* Add to Folder Modal */}
+      {user && set && (
+        <AddToFolderModal
+          isOpen={folderModalOpen}
+          onClose={() => setFolderModalOpen(false)}
+          setId={set.id}
+          setTitle={set.title}
+          userId={user.id}
+        />
+      )}
     </div>
   )
 }
