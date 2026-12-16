@@ -1,12 +1,11 @@
 'use client'
 
-import { useState, useEffect, use } from 'react'
+import { getErrorMessage } from '@/lib/utils'
+
+import { useState, useEffect, useCallback, use } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
 import { FlashcardSet, Card as CardType } from '@/types/database.types'
-import { unpackCardContent } from '@/lib/quiz/card-serialization'
-import { fetchAllCards } from '@/lib/quiz/cards-service'
+import { getSetDetail } from '@/lib/api'
 import { getStudySession, saveStudySession } from '@/lib/quiz/study-session'
 import {
   generateGrammarExercises,
@@ -18,20 +17,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
-import {
-  BookMarked,
-  Volume2,
-  ArrowLeft,
-  RotateCcw,
-  Sparkles,
-  Trophy,
-  CheckCircle2,
-  XCircle,
-  HelpCircle,
-  ArrowRight,
-  Layers,
-  ChevronDown,
-} from 'lucide-react'
+import { BookMarked, Volume2, ArrowLeft, RotateCcw, Sparkles, Trophy, CheckCircle2, XCircle, HelpCircle, ArrowRight, Layers } from 'lucide-react'
 
 const BATCH_SIZE = 20 // Chia mỗi chặng 20 từ để học tập hiệu quả
 
@@ -60,57 +46,8 @@ export default function GrammarPage({
   const [isGeneratingAI, setIsGeneratingAI] = useState(false)
   const [aiError, setAiError] = useState<string | null>(null)
 
-  const supabase = createClient()
-  const router = useRouter()
-
-  useEffect(() => {
-    async function loadData() {
-      const { data: setData } = await supabase
-        .from('sets')
-        .select('*')
-        .eq('id', setId)
-        .single()
-
-      if (!setData) {
-        setLoading(false)
-        return
-      }
-      setSet(setData)
-
-      let unpacked: any[] = []
-      try {
-        unpacked = await fetchAllCards(supabase, setId)
-      } catch (err: any) {
-        console.error('Lỗi khi nạp danh sách thẻ:', err)
-      }
-
-      if (unpacked && unpacked.length > 0) {
-        setAllCards(unpacked)
-
-        // Phục hồi tiến độ đã lưu (nếu có)
-        try {
-          const session = await getStudySession(setId)
-          if (session && session.last_mode === 'grammar') {
-            const batch = session.last_batch_index ?? 0
-            const cardIdx = session.last_card_index ?? 0
-            setCurrentBatchIndex(batch)
-            loadBatchExercises(unpacked, batch, false, cardIdx)
-          } else {
-            loadBatchExercises(unpacked, 0, false, 0)
-          }
-        } catch (e) {
-          loadBatchExercises(unpacked, 0, false, 0)
-        }
-      }
-
-      setLoading(false)
-    }
-
-    loadData()
-  }, [setId])
-
   // Nạp danh sách bài tập theo nhóm 20 từ hoặc tất cả
-  const loadBatchExercises = (
+  const loadBatchExercises = useCallback((
     cardsList: typeof allCards,
     batchIdx: number,
     allMode: boolean,
@@ -130,7 +67,40 @@ export default function GrammarPage({
     setIsCompleted(false)
     setSelectedTokens([])
     setIsAnswered(false)
-  }
+    const exercise = genEx[Math.min(startCardIdx, Math.max(0, genEx.length - 1))]
+    setAvailableTokens(exercise?.scrambledWords.map((word, idx) => ({ id: `${idx}`, word })) ?? [])
+  }, [])
+
+  useEffect(() => {
+    async function loadData() {
+      const { set: setData, cards: unpacked } = await getSetDetail(setId)
+
+      setSet(setData)
+
+      if (unpacked.length > 0) {
+        setAllCards(unpacked)
+
+        // Phục hồi tiến độ đã lưu (nếu có)
+        try {
+          const session = await getStudySession(setId)
+          if (session && session.last_mode === 'grammar') {
+            const batch = session.last_batch_index ?? 0
+            const cardIdx = session.last_card_index ?? 0
+            setCurrentBatchIndex(batch)
+            loadBatchExercises(unpacked, batch, false, cardIdx)
+          } else {
+            loadBatchExercises(unpacked, 0, false, 0)
+          }
+        } catch {
+          loadBatchExercises(unpacked, 0, false, 0)
+        }
+      }
+
+      setLoading(false)
+    }
+
+    loadData().catch(() => setLoading(false))
+  }, [setId, loadBatchExercises])
 
   const handleSelectBatch = (batchIdx: number) => {
     setCurrentBatchIndex(batchIdx)
@@ -169,7 +139,7 @@ export default function GrammarPage({
 
       const aiData = await res.json()
       if (aiData.exercises && Array.isArray(aiData.exercises) && aiData.exercises.length > 0) {
-        const mapped = aiData.exercises.map((ex: any, idx: number) => ({
+        const mapped: GrammarExercise[] = aiData.exercises.map((ex: Partial<GrammarExercise> & Pick<GrammarExercise, 'targetSentence'>, idx: number) => ({
           id: `ai_grammar_${idx}_${Date.now()}`,
           title: ex.title || `Thử thách ngữ pháp AI #${idx + 1}`,
           targetSentence: ex.targetSentence,
@@ -177,34 +147,22 @@ export default function GrammarPage({
           translation: ex.translation || '',
           hint: ex.hint || 'Cấu trúc ngữ pháp chuẩn',
         }))
+        setSelectedTokens([])
+        setIsAnswered(false)
+        setAvailableTokens(mapped[0].scrambledWords.map((word, idx) => ({ id: `${idx}`, word })))
         setExercises(mapped)
         setCurrentIndex(0)
         setScoreCount(0)
         setIsCompleted(false)
         playSuccessChime()
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.warn('AI grammar generation fallback:', err)
-      setAiError(err.message || 'Lỗi khi gọi Gemini AI')
+      setAiError(getErrorMessage(err) || 'Lỗi khi gọi Gemini AI')
     } finally {
       setIsGeneratingAI(false)
     }
   }
-
-  // Khởi tạo các token từ xáo trộn cho câu hiện tại
-  useEffect(() => {
-    if (exercises.length > 0 && currentIndex < exercises.length && !isCompleted) {
-      const ex = exercises[currentIndex]
-      setSelectedTokens([])
-      setIsAnswered(false)
-      setAvailableTokens(
-        ex.scrambledWords.map((w, idx) => ({
-          id: `${w}_${idx}_${Math.random()}`,
-          word: w,
-        }))
-      )
-    }
-  }, [currentIndex, exercises, isCompleted])
 
   const handleSelectWordToken = (token: { id: string; word: string }) => {
     if (isAnswered) return
@@ -267,6 +225,9 @@ export default function GrammarPage({
   const handleNextQuestion = () => {
     if (currentIndex < exercises.length - 1) {
       const nextIdx = currentIndex + 1
+      setSelectedTokens([])
+      setIsAnswered(false)
+      setAvailableTokens(exercises[nextIdx].scrambledWords.map((word, idx) => ({ id: `${idx}`, word })))
       setCurrentIndex(nextIdx)
       saveStudySession({ setId, mode: 'grammar', cardIndex: nextIdx, batchIndex: currentBatchIndex })
     } else {

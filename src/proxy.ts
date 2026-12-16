@@ -2,7 +2,9 @@ import { type NextRequest } from 'next/server'
 import { updateSession } from '@/lib/supabase/middleware'
 
 export async function proxy(request: NextRequest) {
-  return await updateSession(request)
+  // Các API tự xác minh phiên theo request, kể cả Bearer từ Android.
+  if (request.nextUrl.pathname.startsWith('/api/')) return
+  return updateSession(request)
 }
 
 export const config = {

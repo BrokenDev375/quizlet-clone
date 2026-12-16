@@ -1,25 +1,16 @@
 'use client'
 
+import type { User as AuthUser } from '@supabase/supabase-js'
+
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
-import { 
-  BookOpen, 
-  Plus, 
-  Search, 
-  Compass, 
-  LayoutDashboard, 
-  LogOut, 
-  User, 
-  Menu, 
-  X,
-  Sparkles
-} from 'lucide-react'
+import { Plus, Search, Compass, LayoutDashboard, LogOut, Menu, X, Sparkles } from 'lucide-react'
 
 export function Navbar() {
-  const [user, setUser] = useState<any>(null)
+  const [user, setUser] = useState<AuthUser | null>(null)
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -40,7 +31,7 @@ export function Navbar() {
     })
 
     return () => subscription.unsubscribe()
-  }, [])
+  }, [supabase.auth])
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()

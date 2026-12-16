@@ -1,8 +1,11 @@
 'use client'
 
+import type { User as AuthUser } from '@supabase/supabase-js'
+
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { listSets } from '@/lib/api'
 import { createClient } from '@/lib/supabase/client'
 import { FlashcardSet, Folder, FolderColor } from '@/types/database.types'
 import {
@@ -40,7 +43,7 @@ export default function DashboardPage() {
   const [sets, setSets] = useState<FlashcardSet[]>([])
   const [folders, setFolders] = useState<Folder[]>([])
   const [missingFoldersTable, setMissingFoldersTable] = useState(false)
-  const [user, setUser] = useState<any>(null)
+  const [user, setUser] = useState<AuthUser | null>(null)
   const [loading, setLoading] = useState(true)
 
   // Search & Filter
@@ -56,12 +59,12 @@ export default function DashboardPage() {
   const supabase = createClient()
 
   const loadFolders = useCallback(
-    async (userId: string) => {
-      const { folders: folderData, missingTable } = await fetchUserFolders(supabase, userId)
+    async () => {
+      const { folders: folderData, missingTable } = await fetchUserFolders()
       setMissingFoldersTable(missingTable)
       setFolders(folderData)
     },
-    [supabase]
+    []
   )
 
   useEffect(() => {
@@ -75,32 +78,12 @@ export default function DashboardPage() {
       }
       setUser(user)
 
-      // Fetch user sets and folders in parallel
-      const [setsResult] = await Promise.all([
-        supabase
-          .from('sets')
-          .select(`
-            *,
-            cards (count)
-          `)
-          .eq('owner_id', user.id)
-          .order('created_at', { ascending: false }),
-        loadFolders(user.id),
-      ])
-
-      if (setsResult.data) {
-        const formatted = setsResult.data.map((s: any) => ({
-          ...s,
-          card_count: s.cards?.[0]?.count ?? (Array.isArray(s.cards) ? s.cards.length : 0),
-        }))
-        setSets(formatted)
-      }
-
-      setLoading(false)
+      const [data] = await Promise.all([listSets(), loadFolders()])
+      setSets(data.sets)
     }
 
-    loadUserData()
-  }, [])
+    loadUserData().catch(() => alert("Không thể tải thư viện.")).finally(() => setLoading(false))
+  }, [loadFolders, router, supabase.auth])
 
   // Map setId -> list of folders containing it
   const foldersBySetId = useMemo(() => {
@@ -153,7 +136,7 @@ export default function DashboardPage() {
     if (!user) return 'Vui lòng đăng nhập lại.'
 
     if (editingFolder) {
-      const { folder, error } = await updateFolder(supabase, editingFolder.id, data)
+      const { folder, error } = await updateFolder(editingFolder.id, data)
       if (error || !folder) {
         return error?.message || 'Không thể cập nhật thư mục.'
       }
@@ -162,7 +145,7 @@ export default function DashboardPage() {
       )
       return null
     } else {
-      const { folder, error } = await createFolder(supabase, user.id, data)
+      const { folder, error } = await createFolder(data)
       if (error || !folder) {
         return error?.message || 'Không thể tạo thư mục mới.'
       }
@@ -180,7 +163,7 @@ export default function DashboardPage() {
     )
     if (!confirmed) return
 
-    const { error } = await deleteFolder(supabase, folder.id)
+    const { error } = await deleteFolder(folder.id)
     if (!error) {
       setFolders((prev) => prev.filter((f) => f.id !== folder.id))
       if (activeFilter === folder.id) {
@@ -653,7 +636,7 @@ export default function DashboardPage() {
           setId={assignSetTarget.id}
           setTitle={assignSetTarget.title}
           userId={user.id}
-          onChanged={() => loadFolders(user.id)}
+          onChanged={() => loadFolders()}
         />
       )}
     </div>

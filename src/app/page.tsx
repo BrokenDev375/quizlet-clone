@@ -2,19 +2,7 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { 
-  Sparkles, 
-  BookOpen, 
-  Brain, 
-  FileCheck2, 
-  Gamepad2, 
-  ArrowRight, 
-  Zap, 
-  CheckCircle2, 
-  Users, 
-  Award,
-  Layers
-} from 'lucide-react'
+import { Sparkles, BookOpen, Brain, FileCheck2, Gamepad2, ArrowRight } from 'lucide-react'
 
 export default function HomePage() {
   return (

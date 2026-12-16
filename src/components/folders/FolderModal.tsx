@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Folder, FolderColor } from '@/types/database.types'
 import { FOLDER_COLORS, getFolderColorStyle } from '@/lib/folders/folder-service'
 import { Button } from '@/components/ui/button'
@@ -15,28 +15,21 @@ interface FolderModalProps {
   initialFolder?: Folder | null
 }
 
-export default function FolderModal({
-  isOpen,
+export default function FolderModal(props: FolderModalProps) {
+  if (!props.isOpen) return null
+  return <FolderModalContent key={props.initialFolder?.id ?? 'new'} {...props} />
+}
+
+function FolderModalContent({
   onClose,
   onSubmit,
   initialFolder = null,
 }: FolderModalProps) {
-  const [name, setName] = useState('')
-  const [description, setDescription] = useState('')
-  const [color, setColor] = useState<FolderColor>('indigo')
+  const [name, setName] = useState(initialFolder?.name || '')
+  const [description, setDescription] = useState(initialFolder?.description || '')
+  const [color, setColor] = useState<FolderColor>((initialFolder?.color as FolderColor) || 'indigo')
   const [saving, setSaving] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (isOpen) {
-      setName(initialFolder?.name || '')
-      setDescription(initialFolder?.description || '')
-      setColor((initialFolder?.color as FolderColor) || 'indigo')
-      setErrorMsg(null)
-    }
-  }, [isOpen, initialFolder])
-
-  if (!isOpen) return null
 
   const activeColorStyle = getFolderColorStyle(color)
 

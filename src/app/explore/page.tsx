@@ -3,21 +3,12 @@
 import { useState, useEffect, Suspense } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
+import { listSets } from '@/lib/api'
 import { FlashcardSet } from '@/types/database.types'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { 
-  Compass, 
-  Search, 
-  BookOpen, 
-  Sparkles, 
-  ArrowRight, 
-  User,
-  Flame,
-  Globe
-} from 'lucide-react'
+import { Compass, Search, ArrowRight } from 'lucide-react'
 
 const CATEGORIES = [
   'Tất cả',
@@ -36,39 +27,17 @@ function ExploreContent() {
   const [selectedCategory, setSelectedCategory] = useState('Tất cả')
   const [sets, setSets] = useState<FlashcardSet[]>([])
   const [loading, setLoading] = useState(true)
-  const supabase = createClient()
 
   useEffect(() => {
-    async function fetchPublicSets() {
-      setLoading(true)
-
-      let req = supabase
-        .from('sets')
-        .select(`
-          *,
-          cards (count)
-        `)
-        .eq('is_public', true)
-        .order('created_at', { ascending: false })
-
-      if (query.trim()) {
-        req = req.ilike('title', `%${query.trim()}%`)
-      }
-
-      const { data, error } = await req
-
-      if (data) {
-        const formatted = data.map((s: any) => ({
-          ...s,
-          card_count: s.cards?.[0]?.count ?? (Array.isArray(s.cards) ? s.cards.length : 0),
-        }))
-        setSets(formatted)
-      }
-
-      setLoading(false)
-    }
-
-    fetchPublicSets()
+    let active = true
+    listSets(query)
+      .then(data => {
+        if (!active) return
+        setSets(data.sets)
+      })
+      .catch(() => { if (active) setSets([]) })
+      .finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
   }, [query])
 
   return (

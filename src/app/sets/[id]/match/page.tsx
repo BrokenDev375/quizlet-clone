@@ -2,9 +2,8 @@
 
 import { useState, useEffect, use, useRef, useCallback } from 'react'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/client'
 import { FlashcardSet, Card as CardType } from '@/types/database.types'
-import { fetchAllCards } from '@/lib/quiz/cards-service'
+import { getSetDetail } from '@/lib/api'
 import { speakMultilingualText } from '@/lib/quiz/sentence-templates'
 import { playSuccessChime, playRetryBeep } from '@/lib/quiz/speech-recognition'
 import { Button } from '@/components/ui/button'
@@ -73,7 +72,6 @@ function MatchGame({ setId }: { setId: string }) {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [soundEnabled, setSoundEnabled] = useState(true)
   const [showPinyin, setShowPinyin] = useState(true)
-  const [supabase] = useState(createClient)
 
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const wrongTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -101,20 +99,12 @@ function MatchGame({ setId }: { setId: string }) {
 
     async function loadData() {
       try {
-        const { data: setData, error } = await supabase
-          .from('sets')
-          .select('*')
-          .eq('id', setId)
-          .single()
+        const { set: setData, cards: unpacked } = await getSetDetail(setId)
 
         if (cancelled) return
-        if (error || !setData) {
-          setLoadError('Không thể tải học phần này.')
-          return
-        }
         setSet(setData)
 
-        const cardsData = await fetchAllCards(supabase, setId)
+        const cardsData = unpacked
         if (!cancelled) setupGame(cardsData)
       } catch (err) {
         console.error('Lỗi nạp thẻ trò chơi ghép thẻ:', err)
@@ -126,7 +116,7 @@ function MatchGame({ setId }: { setId: string }) {
 
     loadData()
     return () => { cancelled = true }
-  }, [setId, supabase, setupGame])
+  }, [setId, setupGame])
 
   // Cộng dồn thời gian chơi, tạm dừng ở màn hình hoàn thành mỗi chặng.
   useEffect(() => {

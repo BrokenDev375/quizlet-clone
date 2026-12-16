@@ -3,6 +3,8 @@ import { createBrowserClient } from '@supabase/ssr'
 export function getSupabaseUrl(): string {
   const envUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL || '').trim()
   
+  if (/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(envUrl)) return envUrl
+
   // Extract project ref from any malformed supabase URL (including missing 'o' like .supabase.c or trailing /rest/v1)
   const match =
     envUrl.match(/([a-z0-9-]{15,30})\.supabase/i) ||
@@ -20,7 +22,7 @@ export function getSupabaseAnonKey(): string {
   const envKey = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '').trim()
   const cleanKey = envKey.replace(/^["'\s]+|["'\s]+$/g, '').trim()
   
-  if (cleanKey && cleanKey.startsWith('eyJ')) {
+  if (cleanKey && (cleanKey.startsWith('eyJ') || cleanKey.startsWith('sb_publishable_'))) {
     return cleanKey
   }
 

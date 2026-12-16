@@ -3,19 +3,7 @@
 import { useState, useRef, useId } from 'react'
 import * as XLSX from 'xlsx'
 import { pinyin } from 'pinyin-pro'
-import {
-  Upload,
-  FileSpreadsheet,
-  FileText,
-  Check,
-  X,
-  Download,
-  AlertCircle,
-  Wand2,
-  Sparkles,
-  Layers,
-  Info,
-} from 'lucide-react'
+import { Upload, FileSpreadsheet, FileText, Check, X, Download, AlertCircle, Wand2, Sparkles, Info } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
@@ -85,7 +73,7 @@ export default function QuickImportModal({
     if (autoPinyin && /[\u4e00-\u9fa5]/.test(term)) {
       try {
         return pinyin(term.trim())
-      } catch (e) {
+      } catch {
         return ''
       }
     }
@@ -93,7 +81,7 @@ export default function QuickImportModal({
   }
 
   // Xử lý dữ liệu thô từ Excel
-  const parseRawRows = (rows: any[][]) => {
+  const parseRawRows = (rows: unknown[][]) => {
     if (!rows || rows.length === 0) {
       setParsedCards([])
       setErrorMsg('File không có dữ liệu.')
@@ -196,12 +184,12 @@ export default function QuickImportModal({
           return
         }
         const worksheet = workbook.Sheets[firstSheetName]
-        const rawRows: any[][] = XLSX.utils.sheet_to_json(worksheet, {
+        const rawRows: unknown[][] = XLSX.utils.sheet_to_json(worksheet, {
           header: 1,
           blankrows: false,
         })
         parseRawRows(rawRows)
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error('Lỗi đọc file Excel:', err)
         setErrorMsg('Không thể đọc file. Vui lòng kiểm tra định dạng .xlsx, .xls hoặc .csv.')
       }

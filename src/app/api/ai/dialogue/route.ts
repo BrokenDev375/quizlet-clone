@@ -1,22 +1,15 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { aiRoute } from '@/server/ai'
 import { callGeminiJSON, GeminiDialogueResponse } from '@/lib/ai/gemini'
 import { isChineseText } from '@/lib/quiz/sentence-templates'
 
-export async function POST(req: NextRequest) {
-  try {
-    const { cards, setTitle } = await req.json()
+export const POST = aiRoute(async ({ cards, setTitle }) => {
+  const isZh = cards.some((c) => isChineseText(c.term))
+  const wordList = cards
+    .slice(0, 8)
+    .map((c) => `- ${c.term} (${c.definition})`)
+    .join('\n')
 
-    if (!cards || !Array.isArray(cards) || cards.length === 0) {
-      return NextResponse.json({ error: 'Danh sách thẻ không hợp lệ' }, { status: 400 })
-    }
-
-    const isZh = cards.some((c: any) => isChineseText(c.term))
-    const wordList = cards
-      .slice(0, 8)
-      .map((c: any) => `- ${c.term} (${c.definition})`)
-      .join('\n')
-
-    const prompt = `
+  const prompt = `
 Bạn là chuyên gia ngôn ngữ. Hãy tạo một đoạn HỘI THOẠI THỰC TẾ giữa 2 nhân vật (Người A và Người B) theo chủ đề "${setTitle}".
 Các từ vựng cần sử dụng:
 ${wordList}
@@ -28,27 +21,20 @@ YÊU CẦU:
 
 JSON TRẢ VỀ:
 {
-  "lines": [
-    {
-      "speaker": "A",
-      "speakerName": "${isZh ? 'Tiểu Minh (A)' : 'Alex (A)'}",
-      "avatar": "👨‍💼",
-      "text": "Câu nói của A",
-      "translation": "Bản dịch tiếng Việt",
-      "highlightWord": "Từ vựng",
-      "phonetic": "Phiên âm"
-    }
-  ]
+"lines": [
+  {
+    "speaker": "A",
+    "speakerName": "${isZh ? 'Tiểu Minh (A)' : 'Alex (A)'}",
+    "avatar": "👨‍💼",
+    "text": "Câu nói của A",
+    "translation": "Bản dịch tiếng Việt",
+    "highlightWord": "Từ vựng",
+    "phonetic": "Phiên âm"
+  }
+]
 }
 `
 
-    const result = await callGeminiJSON<GeminiDialogueResponse>(prompt)
-    return NextResponse.json(result)
-  } catch (error: any) {
-    console.error('Gemini AI dialogue error:', error)
-    return NextResponse.json(
-      { error: error.message || 'Lỗi khi gọi Gemini AI' },
-      { status: 500 }
-    )
-  }
-}
+  const result = await callGeminiJSON<GeminiDialogueResponse>(prompt)
+  return result
+})

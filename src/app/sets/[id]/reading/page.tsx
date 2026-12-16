@@ -1,12 +1,11 @@
 'use client'
 
+import { getErrorMessage } from '@/lib/utils'
+
 import { useState, useEffect, use } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
 import { FlashcardSet, Card as CardType } from '@/types/database.types'
-import { unpackCardContent } from '@/lib/quiz/card-serialization'
-import { fetchAllCards } from '@/lib/quiz/cards-service'
+import { getSetDetail } from '@/lib/api'
 import {
   generateMultipleReadingPassages,
   ReadingPassage,
@@ -17,23 +16,7 @@ import { pinyin } from 'pinyin-pro'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import {
-  BookOpenText,
-  Volume2,
-  ArrowLeft,
-  Eye,
-  EyeOff,
-  Sparkles,
-  CheckCircle2,
-  XCircle,
-  HelpCircle,
-  BookMarked,
-  RotateCcw,
-  Trophy,
-  Layers,
-  Search,
-  Languages,
-} from 'lucide-react'
+import { BookOpenText, Volume2, ArrowLeft, Eye, EyeOff, Sparkles, CheckCircle2, XCircle, HelpCircle, RotateCcw, Trophy, Layers, Search, Languages } from 'lucide-react'
 
 export default function ReadingPage({
   params,
@@ -62,40 +45,23 @@ export default function ReadingPage({
   const [isGeneratingAI, setIsGeneratingAI] = useState(false)
   const [aiError, setAiError] = useState<string | null>(null)
 
-  const supabase = createClient()
-  const router = useRouter()
 
   useEffect(() => {
     async function loadData() {
-      const { data: setData } = await supabase
-        .from('sets')
-        .select('*')
-        .eq('id', setId)
-        .single()
+      const { set: setData, cards: unpacked } = await getSetDetail(setId)
 
-      if (!setData) {
-        setLoading(false)
-        return
-      }
       setSet(setData)
 
-      let unpacked: any[] = []
-      try {
-        unpacked = await fetchAllCards(supabase, setId)
-      } catch (err: any) {
-        console.error('Lỗi khi nạp danh sách thẻ:', err)
-      }
-
-      if (unpacked && unpacked.length > 0) {
+      if (unpacked.length > 0) {
         setCards(unpacked)
-        const genPassages = generateMultipleReadingPassages(unpacked, setData.title)
+        const genPassages = generateMultipleReadingPassages(unpacked)
         setPassages(genPassages)
       }
 
       setLoading(false)
     }
 
-    loadData()
+    loadData().catch(() => setLoading(false))
   }, [setId])
 
   const currentPassage = passages[currentPassageIdx]
@@ -180,7 +146,7 @@ export default function ReadingPage({
       const res = await fetch('/api/ai/reading', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ cards, setTitle: set.title }),
+        body: JSON.stringify({ cards: cards.slice(0, 10), setTitle: set.title }),
       })
 
       if (!res.ok) {
@@ -201,7 +167,7 @@ export default function ReadingPage({
           phonetic: c.phonetic || undefined,
           definition: c.definition,
         })),
-        questions: (aiData.questions || []).map((q: any, qIdx: number) => ({
+        questions: (aiData.questions || []).map((q: ReadingPassage['questions'][number], qIdx: number) => ({
           id: `ai_q_${qIdx}`,
           question: q.question,
           options: q.options,
@@ -217,9 +183,9 @@ export default function ReadingPage({
       setSelectedWord(null)
       setShowTranslation(false)
       playSuccessChime()
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.warn('AI reading generation fallback:', err)
-      setAiError(err.message || 'Lỗi khi gọi Gemini AI')
+      setAiError(getErrorMessage(err) || 'Lỗi khi gọi Gemini AI')
     } finally {
       setIsGeneratingAI(false)
     }
@@ -586,7 +552,6 @@ export default function ReadingPage({
         <div className="space-y-5">
           {currentPassage.questions.map((q, qIdx) => {
             const userChoice = selectedAnswers[q.id]
-            const isAnswered = userChoice !== undefined
             const isCorrect = userChoice === q.correctIndex
 
             return (
@@ -833,4 +798,3 @@ export default function ReadingPage({
     </div>
   )
 }
-

@@ -1,39 +1,18 @@
 'use client'
 
-import { useState, useEffect, use, useRef } from 'react'
+import { useState, useEffect, use } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
+
 import { FlashcardSet, Card as CardType } from '@/types/database.types'
-import { fetchAllCards } from '@/lib/quiz/cards-service'
-import {
-  QuizQuestion,
-  QuestionType,
-  generateCustomTestQuestions,
-  checkWrittenAnswer,
-} from '@/lib/quiz/question-generator'
+import { getSetDetail } from '@/lib/api'
+import type { QuizQuestion, QuestionType } from '@/lib/quiz/question-generator'
+import { testQuestions, gradeTest } from '@/lib/quiz/study-api'
 import { speakMultilingualText } from '@/lib/quiz/sentence-templates'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import {
-  FileCheck2,
-  ArrowLeft,
-  CheckCircle2,
-  XCircle,
-  RotateCcw,
-  Trophy,
-  Sparkles,
-  Volume2,
-  Settings2,
-  Check,
-  Sliders,
-  Filter,
-  ArrowRight,
-  HelpCircle,
-  Flame,
-} from 'lucide-react'
+import { FileCheck2, ArrowLeft, CheckCircle2, XCircle, RotateCcw, Trophy, Sparkles, Volume2, Settings2, Check } from 'lucide-react'
 
 export default function TestModePage({
   params,
@@ -47,7 +26,6 @@ export default function TestModePage({
   const [allCards, setAllCards] = useState<CardType[]>([])
   const [questions, setQuestions] = useState<QuizQuestion[]>([])
   const [answers, setAnswers] = useState<Record<string, string>>({})
-  const [currentViewIndex, setCurrentViewIndex] = useState(0)
 
   // Config State (Màn hình thiết lập bài thi)
   const [isConfiguring, setIsConfiguring] = useState(true)
@@ -67,53 +45,31 @@ export default function TestModePage({
   const [resultFilter, setResultFilter] = useState<'all' | 'incorrect' | 'correct'>('all')
   const [loading, setLoading] = useState(true)
 
-  const supabase = createClient()
-
   useEffect(() => {
     async function loadData() {
-      const { data: setData } = await supabase
-        .from('sets')
-        .select('*')
-        .eq('id', setId)
-        .single()
+      const { set: setData, cards: unpacked } = await getSetDetail(setId)
 
-      if (!setData) {
-        setLoading(false)
-        return
-      }
       setSet(setData)
 
-      try {
-        const cardsData = await fetchAllCards(supabase, setId)
-        if (cardsData && cardsData.length > 0) {
-          setAllCards(cardsData)
-          // Mặc định chọn số câu bằng số thẻ hoặc tối đa 40 câu
-          setQuestionCount(Math.min(cardsData.length * 2, 40))
-        }
-      } catch (err: any) {
-        console.error('Lỗi khi nạp thẻ làm bài thi:', err)
-      }
-
+      setAllCards(unpacked)
+      setQuestionCount(Math.min(unpacked.length * 2, 40))
       setLoading(false)
     }
 
-    loadData()
+    loadData().catch(() => setLoading(false))
   }, [setId])
 
   // Bắt đầu làm bài thi với cấu hình đã chọn
-  const handleStartTest = () => {
+  const handleStartTest = async () => {
     if (allCards.length === 0) return
 
-    const generated = generateCustomTestQuestions(allCards, {
-      questionCount,
-      enabledTypes,
-    })
-
+    setLoading(true)
+    const generated = await testQuestions(setId, allCards, questionCount, enabledTypes)
+    setLoading(false)
     setQuestions(generated)
     setAnswers({})
     setSubmitted(false)
     setIsConfiguring(false)
-    setCurrentViewIndex(0)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -140,30 +96,11 @@ export default function TestModePage({
   }
 
   // Chấm điểm bài thi
-  const handleSubmitTest = () => {
-    let totalCorrect = 0
-
-    const gradedQuestions = questions.map((q) => {
-      const userAns = answers[q.id] || ''
-      let isCorrect = false
-
-      if (q.type === 'written' || q.type === 'cloze_fill_blank') {
-        isCorrect = checkWrittenAnswer(userAns, q.targetAnswer)
-      } else if (q.type === 'true_false') {
-        isCorrect = userAns.toLowerCase() === q.targetAnswer.toLowerCase()
-      } else {
-        isCorrect = userAns.trim() === q.targetAnswer.trim()
-      }
-
-      if (isCorrect) totalCorrect++
-
-      return {
-        ...q,
-        userResponse: userAns,
-        isCorrect,
-      }
-    })
-
+  const handleSubmitTest = async () => {
+    setLoading(true)
+    const gradedQuestions = await gradeTest(setId, questions, answers)
+    setLoading(false)
+    const totalCorrect = gradedQuestions.filter(q => q.isCorrect).length
     setQuestions(gradedQuestions)
     setCorrectCount(totalCorrect)
     const finalScore = Math.round((totalCorrect / questions.length) * 100)

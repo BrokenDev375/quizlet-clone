@@ -44,7 +44,7 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       if ('speechSynthesis' in window) {
         window.speechSynthesis.resume()
       }
-    } catch (e) {}
+    } catch {}
     window.removeEventListener('touchstart', unlockMobileAudio)
     window.removeEventListener('click', unlockMobileAudio)
   }

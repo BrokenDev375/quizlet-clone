@@ -2,13 +2,10 @@
 
 import { useState, useEffect, use, useRef } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
 import { FlashcardSet, Card as CardType } from '@/types/database.types'
-import { unpackCardContent } from '@/lib/quiz/card-serialization'
-import { fetchAllCards } from '@/lib/quiz/cards-service'
+import { getSetDetail } from '@/lib/api'
 import { getStudySession, saveStudySession } from '@/lib/quiz/study-session'
-import { checkWrittenAnswer, normalizeAnswer } from '@/lib/quiz/question-generator'
+import { checkWrittenAnswer } from '@/lib/quiz/question-generator'
 import { isChineseText, speakMultilingualText } from '@/lib/quiz/sentence-templates'
 import { playSuccessChime, playRetryBeep } from '@/lib/quiz/speech-recognition'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -16,22 +13,7 @@ import { Input } from '@/components/ui/input'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
-import {
-  Headphones,
-  Volume2,
-  ArrowLeft,
-  RotateCcw,
-  Sparkles,
-  Trophy,
-  CheckCircle2,
-  XCircle,
-  Play,
-  ArrowRight,
-  Eye,
-  EyeOff,
-  HelpCircle,
-  Flame,
-} from 'lucide-react'
+import { Headphones, Volume2, ArrowLeft, RotateCcw, Sparkles, Trophy, CheckCircle2, XCircle, ArrowRight, Eye, EyeOff } from 'lucide-react'
 
 export default function DictationModePage({
   params,
@@ -51,36 +33,18 @@ export default function DictationModePage({
   const [isAnswered, setIsAnswered] = useState(false)
   const [isCorrect, setIsCorrect] = useState(false)
   const [showHint, setShowHint] = useState(false)
-  const [audioSpeed, setAudioSpeed] = useState<0.75 | 1.0>(1.0)
   const [resultsHistory, setResultsHistory] = useState<Record<string, boolean>>({})
   const [isCompleted, setIsCompleted] = useState(false)
 
   const inputRef = useRef<HTMLInputElement>(null)
-  const supabase = createClient()
-  const router = useRouter()
 
   useEffect(() => {
     async function loadData() {
-      const { data: setData } = await supabase
-        .from('sets')
-        .select('*')
-        .eq('id', setId)
-        .single()
+      const { set: setData, cards: unpacked } = await getSetDetail(setId)
 
-      if (!setData) {
-        setLoading(false)
-        return
-      }
       setSet(setData)
 
-      let unpacked: any[] = []
-      try {
-        unpacked = await fetchAllCards(supabase, setId)
-      } catch (err: any) {
-        console.error('Lỗi khi nạp danh sách thẻ:', err)
-      }
-
-      if (unpacked && unpacked.length > 0) {
+      if (unpacked.length > 0) {
         setCards(unpacked)
 
         // Phục hồi tiến độ
@@ -89,26 +53,22 @@ export default function DictationModePage({
           if (session && session.last_mode === 'dictation' && session.last_card_index > 0) {
             setCurrentIndex(Math.min(session.last_card_index, unpacked.length - 1))
           }
-        } catch (e) {}
+        } catch {}
       }
 
       setLoading(false)
     }
 
-    loadData()
+    loadData().catch(() => setLoading(false))
   }, [setId])
 
   // Tự động phát âm thanh khi chuyển sang từ mới và focus ô input
   useEffect(() => {
     if (cards.length > 0 && currentIndex < cards.length && !isCompleted) {
-      setUserInput('')
-      setIsAnswered(false)
-      setShowHint(false)
-
       const currentCard = cards[currentIndex]
       // Phát âm tự động sau 300ms
       const timer = setTimeout(() => {
-        handlePlayAudio(currentCard.term)
+        speakMultilingualText(currentCard.term)
         inputRef.current?.focus()
       }, 300)
 
@@ -146,6 +106,9 @@ export default function DictationModePage({
   }
 
   const handleNextCard = () => {
+    setUserInput('')
+    setIsAnswered(false)
+    setShowHint(false)
     if (currentIndex < cards.length - 1) {
       const nextIdx = currentIndex + 1
       setCurrentIndex(nextIdx)
@@ -156,6 +119,7 @@ export default function DictationModePage({
   }
 
   const handleRestart = () => {
+    setShowHint(false)
     setCurrentIndex(0)
     setUserInput('')
     setIsAnswered(false)

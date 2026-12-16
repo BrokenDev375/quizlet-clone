@@ -2,11 +2,11 @@
 
 import { useState, useEffect, use } from 'react'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/client'
+import { publicProfile } from '@/lib/api'
 import { FlashcardSet, Profile } from '@/types/database.types'
-import { Button } from '@/components/ui/button'
+
 import { Card, CardContent } from '@/components/ui/card'
-import { User, BookOpen, ArrowRight, Layers } from 'lucide-react'
+import { ArrowRight, Layers } from 'lucide-react'
 
 export default function ProfilePage({ params }: { params: Promise<{ username: string }> }) {
   const resolvedParams = use(params)
@@ -15,44 +15,18 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
   const [profile, setProfile] = useState<Profile | null>(null)
   const [sets, setSets] = useState<FlashcardSet[]>([])
   const [loading, setLoading] = useState(true)
-  const supabase = createClient()
 
   useEffect(() => {
-    async function loadProfile() {
-      // Find profile by username
-      const { data: profileData } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('username', username)
-        .single()
-
-      if (profileData) {
-        setProfile(profileData)
-
-        // Find public sets by this owner
-        const { data: setsData } = await supabase
-          .from('sets')
-          .select(`
-            *,
-            cards (count)
-          `)
-          .eq('owner_id', profileData.id)
-          .eq('is_public', true)
-          .order('created_at', { ascending: false })
-
-        if (setsData) {
-          const formatted = setsData.map((s: any) => ({
-            ...s,
-            card_count: s.cards?.[0]?.count ?? (Array.isArray(s.cards) ? s.cards.length : 0),
-          }))
-          setSets(formatted)
-        }
-      }
-
-      setLoading(false)
-    }
-
-    loadProfile()
+    let active = true
+    publicProfile(username)
+      .then(data => {
+        if (!active) return
+        setProfile(data.profile)
+        setSets(data.sets)
+      })
+      .catch(() => { if (active) setSets([]) })
+      .finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
   }, [username])
 
   if (loading) {

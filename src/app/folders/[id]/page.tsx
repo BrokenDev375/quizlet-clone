@@ -3,9 +3,11 @@
 import { useState, useEffect, useMemo, use } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { listSets } from '@/lib/api'
 import { createClient } from '@/lib/supabase/client'
 import { FlashcardSet, Folder, FolderColor } from '@/types/database.types'
 import {
+  fetchFolder,
   updateFolder,
   deleteFolder,
   addSetToFolder,
@@ -60,68 +62,14 @@ export default function FolderDetailPage({ params }: { params: Promise<{ id: str
         return
       }
 
-      // 1. Fetch folder info
-      const { data: folderData, error: folderError } = await supabase
-        .from('folders')
-        .select('*')
-        .eq('id', folderId)
-        .eq('owner_id', user.id)
-        .single()
-
-      if (folderError || !folderData) {
-        setLoading(false)
-        return
-      }
-
-      setFolder(folderData)
-
-      // 2. Fetch sets inside this folder & all user sets in parallel
-      const [folderSetsRes, userSetsRes] = await Promise.all([
-        supabase
-          .from('folder_sets')
-          .select(`
-            added_at,
-            sets (
-              *,
-              cards (count)
-            )
-          `)
-          .eq('folder_id', folderId)
-          .order('added_at', { ascending: false }),
-        supabase
-          .from('sets')
-          .select(`
-            *,
-            cards (count)
-          `)
-          .eq('owner_id', user.id)
-          .order('created_at', { ascending: false }),
-      ])
-
-      if (folderSetsRes.data) {
-        const formattedInFolder: FlashcardSet[] = folderSetsRes.data
-          .map((row: any) => row.sets)
-          .filter(Boolean)
-          .map((s: any) => ({
-            ...s,
-            card_count: s.cards?.[0]?.count ?? (Array.isArray(s.cards) ? s.cards.length : 0),
-          }))
-        setFolderSets(formattedInFolder)
-      }
-
-      if (userSetsRes.data) {
-        const formattedAll: FlashcardSet[] = userSetsRes.data.map((s: any) => ({
-          ...s,
-          card_count: s.cards?.[0]?.count ?? (Array.isArray(s.cards) ? s.cards.length : 0),
-        }))
-        setAllUserSets(formattedAll)
-      }
-
-      setLoading(false)
+      const [detail, library] = await Promise.all([fetchFolder(folderId), listSets()])
+      setFolder(detail.folder)
+      setFolderSets(detail.sets)
+      setAllUserSets(library.sets)
     }
 
-    loadFolderData()
-  }, [folderId])
+    loadFolderData().catch(() => setFolder(null)).finally(() => setLoading(false))
+  }, [folderId, router, supabase.auth])
 
   const existingSetIds = useMemo(
     () => new Set(folderSets.map((s) => s.id)),
@@ -149,7 +97,7 @@ export default function FolderDetailPage({ params }: { params: Promise<{ id: str
     color: FolderColor
   }): Promise<string | null> => {
     if (!folder) return 'Không tìm thấy thư mục.'
-    const { folder: updated, error } = await updateFolder(supabase, folder.id, data)
+    const { folder: updated, error } = await updateFolder(folder.id, data)
     if (error || !updated) {
       return error?.message || 'Không thể cập nhật thư mục.'
     }
@@ -164,7 +112,7 @@ export default function FolderDetailPage({ params }: { params: Promise<{ id: str
     )
     if (!confirmed) return
 
-    const { error } = await deleteFolder(supabase, folder.id)
+    const { error } = await deleteFolder(folder.id)
     if (!error) {
       router.push('/dashboard')
     }
@@ -174,12 +122,12 @@ export default function FolderDetailPage({ params }: { params: Promise<{ id: str
     if (!folder) return
 
     if (currentlyInFolder) {
-      const { error } = await removeSetFromFolder(supabase, folder.id, setId)
+      const { error } = await removeSetFromFolder(folder.id, setId)
       if (!error) {
         setFolderSets((prev) => prev.filter((s) => s.id !== setId))
       }
     } else {
-      const { error } = await addSetToFolder(supabase, folder.id, setId)
+      const { error } = await addSetToFolder(folder.id, setId)
       if (!error) {
         const addedSet = allUserSets.find((s) => s.id === setId)
         if (addedSet) {

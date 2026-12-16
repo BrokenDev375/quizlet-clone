@@ -1,45 +1,27 @@
 'use client'
 
-import { useState, useEffect, use, useRef } from 'react'
+import { getErrorMessage } from '@/lib/utils'
+
+import { useState, useEffect, useCallback, use, useRef } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
 import { FlashcardSet, Card as CardType } from '@/types/database.types'
-import { fetchAllCards } from '@/lib/quiz/cards-service'
+import { getSetDetail } from '@/lib/api'
 import { getStudySession, saveStudySession } from '@/lib/quiz/study-session'
-import { speakMultilingualText, isChineseText } from '@/lib/quiz/sentence-templates'
+import { speakMultilingualText } from '@/lib/quiz/sentence-templates'
 import { playSuccessChime, playRetryBeep, calculateLevenshteinDistance } from '@/lib/quiz/speech-recognition'
-import { TranslateExercise } from '@/app/api/ai/translate/route'
+import type { TranslateExercise } from '@/types/translate'
 import { Button, buttonVariants } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
 import { Textarea } from '@/components/ui/textarea'
-import {
-  Languages,
-  ArrowLeft,
-  Volume2,
-  Sparkles,
-  CheckCircle2,
-  AlertCircle,
-  RotateCcw,
-  Lightbulb,
-  ArrowRight,
-  BookOpen,
-  Send,
-  Loader2,
-  PlusCircle,
-  HelpCircle,
-  Trophy,
-} from 'lucide-react'
+import { Languages, ArrowLeft, Volume2, Sparkles, CheckCircle2, AlertCircle, RotateCcw, Lightbulb, ArrowRight, BookOpen, Send, PlusCircle, HelpCircle, Trophy } from 'lucide-react'
 
 const BATCH_SIZE = 10
 
 export default function TranslatePage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params)
   const setId = resolvedParams.id
-  const router = useRouter()
-  const supabase = createClient()
 
   const [set, setSet] = useState<FlashcardSet | null>(null)
   const [allCards, setAllCards] = useState<CardType[]>([])
@@ -67,52 +49,10 @@ export default function TranslatePage({ params }: { params: Promise<{ id: string
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   // 1. Tải thông tin học phần và toàn bộ thẻ
-  useEffect(() => {
-    async function loadData() {
-      const { data: setData } = await supabase
-        .from('sets')
-        .select('*')
-        .eq('id', setId)
-        .single()
 
-      if (!setData) {
-        setLoading(false)
-        return
-      }
-      setSet(setData)
-
-      try {
-        const cardsData = await fetchAllCards(supabase, setId)
-        if (cardsData && cardsData.length > 0) {
-          setAllCards(cardsData)
-
-          // Khôi phục tiến độ đã lưu
-          try {
-            const session = await getStudySession(setId)
-            if (session && session.last_mode === 'translate') {
-              const bIdx = session.last_batch_index ?? 0
-              const cIdx = session.last_card_index ?? 0
-              setCurrentBatchIndex(bIdx)
-              loadBatchExercises(cardsData, bIdx, setData.title, cIdx)
-            } else {
-              loadBatchExercises(cardsData, 0, setData.title, 0)
-            }
-          } catch (e) {
-            loadBatchExercises(cardsData, 0, setData.title, 0)
-          }
-        }
-      } catch (err: any) {
-        console.error('Lỗi khi nạp dữ liệu thẻ:', err)
-      }
-
-      setLoading(false)
-    }
-
-    loadData()
-  }, [setId])
 
   // 2. Sinh câu dài bằng AI theo từng đợt (batch 10 từ)
-  const loadBatchExercises = async (
+  const loadBatchExercises = useCallback(async (
     cardsList: CardType[],
     batchIdx: number,
     title?: string,
@@ -142,7 +82,7 @@ export default function TranslatePage({ params }: { params: Promise<{ id: string
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           cards: activeBatchCards,
-          setTitle: title || set?.title,
+          setTitle: title,
         }),
       })
 
@@ -155,13 +95,49 @@ export default function TranslatePage({ params }: { params: Promise<{ id: string
       setExercises(data.exercises)
       const validIndex = Math.min(initialCardIdx, data.exercises.length - 1)
       setCurrentIndex(Math.max(0, validIndex))
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Lỗi tạo bài tập AI:', err)
-      setAiError(err.message || 'Lỗi khi kết nối với mô hình AI. Vui lòng bấm thử lại!')
+      setAiError(getErrorMessage(err) || 'Lỗi khi kết nối với mô hình AI. Vui lòng bấm thử lại!')
     } finally {
       setLoadingAI(false)
     }
-  }
+  }, [])
+
+  useEffect(() => {
+    async function loadData() {
+      const { set: setData, cards: unpacked } = await getSetDetail(setId)
+
+      setSet(setData)
+
+      try {
+        const cardsData = unpacked
+        if (cardsData && cardsData.length > 0) {
+          setAllCards(cardsData)
+
+          // Khôi phục tiến độ đã lưu
+          try {
+            const session = await getStudySession(setId)
+            if (session && session.last_mode === 'translate') {
+              const bIdx = session.last_batch_index ?? 0
+              const cIdx = session.last_card_index ?? 0
+              setCurrentBatchIndex(bIdx)
+              loadBatchExercises(cardsData, bIdx, setData.title, cIdx)
+            } else {
+              loadBatchExercises(cardsData, 0, setData.title, 0)
+            }
+          } catch {
+            loadBatchExercises(cardsData, 0, setData.title, 0)
+          }
+        }
+      } catch (err: unknown) {
+        console.error('Lỗi khi nạp dữ liệu thẻ:', err)
+      }
+
+      setLoading(false)
+    }
+
+    loadData().catch(() => setLoading(false))
+  }, [setId, loadBatchExercises])
 
   // 3. Xử lý chuyển chặng (Batch)
   const handleSelectBatch = (batchIdx: number) => {
@@ -442,7 +418,7 @@ export default function TranslatePage({ params }: { params: Promise<{ id: string
                   Dịch câu sau sang tiếng Trung:
                 </p>
                 <p className="text-lg sm:text-xl font-medium text-foreground leading-relaxed bg-muted/30 p-4 rounded-xl border border-border/50 select-text">
-                  "{currentEx.vietnameseSentence}"
+                  &quot;{currentEx.vietnameseSentence}&quot;
                 </p>
               </div>
 
@@ -457,7 +433,7 @@ export default function TranslatePage({ params }: { params: Promise<{ id: string
                     className="h-8 text-xs border-dashed border-amber-500/50 text-amber-700 dark:text-amber-300 hover:bg-amber-50/50 dark:hover:bg-amber-950/20"
                   >
                     <PlusCircle className="size-3.5 mr-1" />
-                    Chèn "{currentEx.keyword}"
+                    Chèn &quot;{currentEx.keyword}&quot;
                   </Button>
 
                   {currentEx.hints && currentEx.hints.length > 0 && (

@@ -1,5 +1,5 @@
-import { SupabaseClient } from '@supabase/supabase-js'
-import { Folder, FolderColor } from '@/types/database.types'
+import { request } from '@/lib/api'
+import type { Folder, FolderColor, FlashcardSet } from '@/types/database.types'
 
 export interface FolderColorStyle {
   key: FolderColor
@@ -72,142 +72,32 @@ export function getFolderColorStyle(color?: string | null): FolderColorStyle {
   return FOLDER_COLORS.find((c) => c.key === color) || FOLDER_COLORS[0]
 }
 
-export function isMissingFoldersTableError(error: any): boolean {
-  if (!error) return false
-  const code = String(error.code || '')
-  const msg = String(error.message || '').toLowerCase()
-  return (
-    code === '42P01' ||
-    code === 'PGRST205' ||
-    msg.includes('could not find the table') ||
-    msg.includes('relation "public.folders" does not exist') ||
-    msg.includes('relation "folders" does not exist')
-  )
-}
+type FolderInput = Pick<Folder, 'name'> & { description?: string; color?: string }
 
-export async function fetchUserFolders(
-  supabase: SupabaseClient,
-  userId: string
-): Promise<{ folders: Folder[]; missingTable: boolean; error: any }> {
-  const { data, error } = await supabase
-    .from('folders')
-    .select(`
-      *,
-      folder_sets (set_id)
-    `)
-    .eq('owner_id', userId)
-    .order('created_at', { ascending: false })
-
-  if (error) {
-    if (isMissingFoldersTableError(error)) {
-      return { folders: [], missingTable: true, error }
-    }
+export async function fetchUserFolders() {
+  try {
+    const data = await request<{ folders: Folder[]; missingTable: boolean }>('folders')
+    return { ...data, error: null }
+  } catch (error) {
     return { folders: [], missingTable: false, error }
   }
-
-  const formatted: Folder[] = (data || []).map((f: any) => ({
-    ...f,
-    set_count: Array.isArray(f.folder_sets) ? f.folder_sets.length : 0,
-  }))
-
-  return { folders: formatted, missingTable: false, error: null }
 }
 
-export async function createFolder(
-  supabase: SupabaseClient,
-  userId: string,
-  payload: { name: string; description?: string; color?: FolderColor | string }
-): Promise<{ folder: Folder | null; error: any }> {
-  const { data, error } = await supabase
-    .from('folders')
-    .insert({
-      owner_id: userId,
-      name: payload.name.trim(),
-      description: payload.description?.trim() || null,
-      color: payload.color || 'indigo',
-    })
-    .select()
-    .single()
+export function fetchFolder(id: string) {
+  return request<{ folder: Folder; sets: FlashcardSet[] }>('folders/' + encodeURIComponent(id))
+}
 
-  if (error || !data) {
-    return { folder: null, error }
-  }
-
-  return {
-    folder: {
-      ...data,
-      folder_sets: [],
-      set_count: 0,
-    },
-    error: null,
+async function changeFolder(path: string, method: string, payload?: FolderInput) {
+  try {
+    const { folder } = await request<{ folder?: Folder }>(path, method, payload)
+    return { folder, error: null }
+  } catch (error) {
+    return { folder: null, error: error instanceof Error ? error : new Error('Không thể cập nhật thư mục.') }
   }
 }
 
-export async function updateFolder(
-  supabase: SupabaseClient,
-  folderId: string,
-  payload: { name: string; description?: string; color?: FolderColor | string }
-): Promise<{ folder: Folder | null; error: any }> {
-  const { data, error } = await supabase
-    .from('folders')
-    .update({
-      name: payload.name.trim(),
-      description: payload.description?.trim() || null,
-      color: payload.color || 'indigo',
-      updated_at: new Date().toISOString(),
-    })
-    .eq('id', folderId)
-    .select()
-    .single()
-
-  if (error || !data) {
-    return { folder: null, error }
-  }
-
-  return { folder: data, error: null }
-}
-
-export async function deleteFolder(
-  supabase: SupabaseClient,
-  folderId: string
-): Promise<{ error: any }> {
-  const { error } = await supabase.from('folders').delete().eq('id', folderId)
-  return { error }
-}
-
-export async function addSetToFolder(
-  supabase: SupabaseClient,
-  folderId: string,
-  setId: string
-): Promise<{ error: any }> {
-  const { error } = await supabase
-    .from('folder_sets')
-    .upsert({ folder_id: folderId, set_id: setId }, { onConflict: 'folder_id,set_id' })
-  return { error }
-}
-
-export async function removeSetFromFolder(
-  supabase: SupabaseClient,
-  folderId: string,
-  setId: string
-): Promise<{ error: any }> {
-  const { error } = await supabase
-    .from('folder_sets')
-    .delete()
-    .eq('folder_id', folderId)
-    .eq('set_id', setId)
-  return { error }
-}
-
-export async function addMultipleSetsToFolder(
-  supabase: SupabaseClient,
-  folderId: string,
-  setIds: string[]
-): Promise<{ error: any }> {
-  if (setIds.length === 0) return { error: null }
-  const rows = setIds.map((set_id) => ({ folder_id: folderId, set_id }))
-  const { error } = await supabase
-    .from('folder_sets')
-    .upsert(rows, { onConflict: 'folder_id,set_id' })
-  return { error }
-}
+export const createFolder = (data: FolderInput) => changeFolder('folders', 'POST', data)
+export const updateFolder = (id: string, data: FolderInput) => changeFolder('folders/' + id, 'PATCH', data)
+export const deleteFolder = (id: string) => changeFolder('folders/' + id, 'DELETE')
+export const addSetToFolder = (id: string, setId: string) => changeFolder('folders/' + id + '/sets/' + setId, 'PUT')
+export const removeSetFromFolder = (id: string, setId: string) => changeFolder('folders/' + id + '/sets/' + setId, 'DELETE')

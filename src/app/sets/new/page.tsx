@@ -1,5 +1,9 @@
 'use client'
 
+import type { User as AuthUser } from '@supabase/supabase-js'
+
+import { getErrorMessage } from '@/lib/utils'
+
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
@@ -8,26 +12,11 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent } from '@/components/ui/card'
-import { packCardDefinition } from '@/lib/quiz/card-serialization'
-import { insertCardsInBatches } from '@/lib/quiz/cards-service'
+import { request } from '@/lib/api'
 import { Folder } from '@/types/database.types'
-import { fetchUserFolders, addSetToFolder, getFolderColorStyle } from '@/lib/folders/folder-service'
-import { 
-  Plus, 
-  Trash2, 
-  Sparkles, 
-  FileText, 
-  FileSpreadsheet,
-  Globe, 
-  Lock, 
-  ArrowLeft, 
-  Loader2, 
-  AlertCircle,
-  Wand2,
-  Folder as FolderIcon,
-  Check,
-} from 'lucide-react'
-import Link from 'next/link'
+import { fetchUserFolders, getFolderColorStyle } from '@/lib/folders/folder-service'
+import { Plus, Trash2, Sparkles, FileSpreadsheet, Globe, Lock, ArrowLeft, Loader2, AlertCircle, Wand2, Folder as FolderIcon, Check } from 'lucide-react'
+
 import QuickImportModal, { ParsedCardItem } from '@/components/QuickImportModal'
 
 interface CardItem {
@@ -50,7 +39,7 @@ export default function NewSetPage() {
   const [importOpen, setImportOpen] = useState(false)
   const [loading, setLoading] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
-  const [user, setUser] = useState<any>(null)
+  const [user, setUser] = useState<AuthUser | null>(null)
   const [folders, setFolders] = useState<Folder[]>([])
   const [selectedFolderIds, setSelectedFolderIds] = useState<string[]>([])
   const router = useRouter()
@@ -63,7 +52,7 @@ export default function NewSetPage() {
         router.push('/login?next=/sets/new')
       } else {
         setUser(user)
-        const { folders: userFolders } = await fetchUserFolders(supabase, user.id)
+        const { folders: userFolders } = await fetchUserFolders()
         setFolders(userFolders)
 
         if (typeof window !== 'undefined') {
@@ -75,7 +64,7 @@ export default function NewSetPage() {
       }
     }
     checkAuth()
-  }, [])
+  }, [router, supabase.auth])
 
   const toggleFolderSelection = (folderId: string) => {
     setSelectedFolderIds((prev) =>
@@ -110,7 +99,7 @@ export default function NewSetPage() {
           if (autoPinyin) {
             updated[index].phonetic = autoPinyin
           }
-        } catch (e) {
+        } catch {
           // ignore
         }
       }
@@ -124,7 +113,7 @@ export default function NewSetPage() {
       if (c.term && /[\u4e00-\u9fa5]/.test(c.term)) {
         try {
           return { ...c, phonetic: pinyin(c.term.trim()) }
-        } catch (e) {
+        } catch {
           return c
         }
       }
@@ -173,34 +162,16 @@ export default function NewSetPage() {
     setLoading(true)
 
     try {
-      // 1. Insert Set
-      const { data: setData, error: setError } = await supabase
-        .from('sets')
-        .insert({
-          title: title.trim(),
-          description: description.trim() || null,
-          is_public: isPublic,
-          owner_id: user.id,
-        })
-        .select()
-        .single()
-
-      if (setError) throw setError
-
-      // 2. Insert Cards theo từng batch an toàn (tránh timeout/quá tải payload khi tạo hàng nghìn thẻ)
-      await insertCardsInBatches(supabase, setData.id, validCards, 500)
-
-      // 3. Gắn học phần vào các thư mục đã chọn (nếu có)
-      if (selectedFolderIds.length > 0) {
-        await Promise.all(
-          selectedFolderIds.map((folderId) => addSetToFolder(supabase, folderId, setData.id))
-        )
-      }
+      const { set: setData } = await request<{ set: { id: string } }>('sets', 'POST', {
+        title, description, is_public: isPublic, folderIds: selectedFolderIds,
+        cards: validCards.map(({ term, definition, phonetic, example_sentence }) =>
+          ({ term, definition, phonetic, example_sentence })),
+      }, user.id)
 
       router.push(`/sets/${setData.id}`)
       router.refresh()
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Lỗi khi lưu bộ thẻ, vui lòng thử lại.')
+    } catch (err: unknown) {
+      setErrorMsg(getErrorMessage(err) || 'Lỗi khi lưu bộ thẻ, vui lòng thử lại.')
       setLoading(false)
     }
   }

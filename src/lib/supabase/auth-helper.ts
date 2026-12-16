@@ -1,82 +1,43 @@
-import { NextResponse } from 'next/server'
-import { getSupabaseUrl, getSupabaseAnonKey } from './client'
+import 'server-only'
+import { z } from 'zod'
+import { createClient } from './server'
 
-const PROJECT_REF = 'downjqvzgmefflxadbem'
-const COOKIE_NAME = `sb-${PROJECT_REF}-auth-token`
+const credentials = z.object({
+  email: z.string().trim().min(1),
+  password: z.string().min(1),
+  fullName: z.string().optional(),
+})
 
-export async function directSupabaseSignup(email: string, password: string, fullName: string) {
-  const url = getSupabaseUrl()
-  const anonKey = getSupabaseAnonKey()
-
-  const res = await fetch(`${url}/auth/v1/signup`, {
-    method: 'POST',
-    headers: {
-      apikey: anonKey,
-      Authorization: `Bearer ${anonKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      email: email.trim(),
-      password,
-      data: {
-        full_name: fullName || '',
-        username: email.split('@')[0] + '_' + Math.random().toString(36).substring(2, 6),
-      },
-    }),
-  })
-
-  const data = await res.json()
-  return { ok: res.ok, status: res.status, data }
-}
-
-export async function directSupabaseLogin(email: string, password: string) {
-  const url = getSupabaseUrl()
-  const anonKey = getSupabaseAnonKey()
-
-  const res = await fetch(`${url}/auth/v1/token?grant_type=password`, {
-    method: 'POST',
-    headers: {
-      apikey: anonKey,
-      Authorization: `Bearer ${anonKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      email: email.trim(),
-      password,
-    }),
-  })
-
-  const data = await res.json()
-  return { ok: res.ok, status: res.status, data }
-}
-
-export function createAuthResponse(sessionData: any, userData: any) {
-  const response = NextResponse.json({
-    success: true,
-    user: userData || sessionData?.user,
-    session: sessionData,
-  })
-
-  if (sessionData && sessionData.access_token) {
-    const rawSession = {
-      access_token: sessionData.access_token,
-      token_type: sessionData.token_type || 'bearer',
-      expires_in: sessionData.expires_in || 3600,
-      expires_at: sessionData.expires_at || Math.floor(Date.now() / 1000) + (sessionData.expires_in || 3600),
-      refresh_token: sessionData.refresh_token,
-      user: userData || sessionData.user,
-    }
-
-    const encoded = 'base64-' + Buffer.from(JSON.stringify(rawSession)).toString('base64')
-
-    response.cookies.set(COOKIE_NAME, encoded, {
-      path: '/',
-      httpOnly: false, // Accessible to client Supabase SDK
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 30 * 24 * 3600, // 30 days
-    })
+export async function passwordAuth(request: Request, mode: 'login' | 'signup') {
+  const input = credentials.safeParse(await request.json().catch(() => null))
+  if (!input.success) {
+    return Response.json({ error: 'Vui lòng nhập đầy đủ email và mật khẩu' }, { status: 400 })
   }
 
-  return response
+  const { email, password, fullName } = input.data
+  // Supabase SSR writes the same project-scoped, chunked cookies used by protected routes.
+  const db = await createClient()
+  const { data, error } = mode === 'login'
+    ? await db.auth.signInWithPassword({ email, password })
+    : await db.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            full_name: fullName ?? '',
+            username: email.split('@')[0] + '_' + crypto.randomUUID().slice(0, 6),
+          },
+        },
+      })
+
+  if (error) {
+    const message = error.message === 'Invalid login credentials'
+      ? 'Email hoặc mật khẩu không chính xác'
+      : error.message
+    return Response.json({ error: message }, { status: error.status === 429 ? 429 : 400 })
+  }
+  return Response.json(
+    { success: true, user: data.user, session: data.session },
+    { headers: { 'Cache-Control': 'private, no-store' } },
+  )
 }

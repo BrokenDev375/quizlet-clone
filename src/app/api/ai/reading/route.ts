@@ -1,26 +1,19 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { aiRoute } from '@/server/ai'
 import { callGeminiJSON, GeminiReadingResponse } from '@/lib/ai/gemini'
 import { isChineseText } from '@/lib/quiz/sentence-templates'
 
-export async function POST(req: NextRequest) {
-  try {
-    const { cards, setTitle } = await req.json()
+export const POST = aiRoute(async ({ cards, setTitle }) => {
+  const isZh = cards.some((c) => isChineseText(c.term))
+  const wordList = cards
+    .slice(0, 10)
+    .map((c) => `- ${c.term} (Nghĩa: ${c.definition})`)
+    .join('\n')
 
-    if (!cards || !Array.isArray(cards) || cards.length === 0) {
-      return NextResponse.json({ error: 'Danh sách thẻ không hợp lệ' }, { status: 400 })
-    }
+  const languageInstruction = isZh
+    ? 'Viết đoạn văn và câu hỏi bằng TIẾNG TRUNG (Hán tự chuẩn), kèm bản dịch tiếng Việt.'
+    : 'Write the passage and questions in natural, engaging ENGLISH, with accurate Vietnamese translations.'
 
-    const isZh = cards.some((c: any) => isChineseText(c.term))
-    const wordList = cards
-      .slice(0, 10)
-      .map((c: any) => `- ${c.term} (Nghĩa: ${c.definition})`)
-      .join('\n')
-
-    const languageInstruction = isZh
-      ? 'Viết đoạn văn và câu hỏi bằng TIẾNG TRUNG (Hán tự chuẩn), kèm bản dịch tiếng Việt.'
-      : 'Write the passage and questions in natural, engaging ENGLISH, with accurate Vietnamese translations.'
-
-    const prompt = `
+  const prompt = `
 Bạn là một chuyên gia sư phạm ngôn ngữ và tác giả viết truyện giáo dục song ngữ.
 Chủ đề học phần: "${setTitle || 'Tổng hợp'}"
 Danh sách từ vựng trọng tâm cần lồng ghép:
@@ -36,28 +29,21 @@ ${languageInstruction}
 
 ĐỊNH DẠNG JSON TRẢ VỀ:
 {
-  "title": "Tiêu đề bài đọc hấp dẫn",
-  "genre": "Thể loại (VD: Đời sống thực tế / Công sở & Học tập / Truyện ngắn)",
-  "content": "Nội dung bài đọc",
-  "translation": "Bản dịch tiếng Việt toàn bài",
-  "questions": [
-    {
-      "question": "Nội dung câu hỏi đọc hiểu",
-      "options": ["Lựa chọn 1", "Lựa chọn 2", "Lựa chọn 3", "Lựa chọn 4"],
-      "correctIndex": 0,
-      "explanation": "Giải thích chi tiết tại sao đúng"
-    }
-  ]
+"title": "Tiêu đề bài đọc hấp dẫn",
+"genre": "Thể loại (VD: Đời sống thực tế / Công sở & Học tập / Truyện ngắn)",
+"content": "Nội dung bài đọc",
+"translation": "Bản dịch tiếng Việt toàn bài",
+"questions": [
+  {
+    "question": "Nội dung câu hỏi đọc hiểu",
+    "options": ["Lựa chọn 1", "Lựa chọn 2", "Lựa chọn 3", "Lựa chọn 4"],
+    "correctIndex": 0,
+    "explanation": "Giải thích chi tiết tại sao đúng"
+  }
+]
 }
 `
 
-    const result = await callGeminiJSON<GeminiReadingResponse>(prompt)
-    return NextResponse.json(result)
-  } catch (error: any) {
-    console.error('Gemini AI reading error:', error)
-    return NextResponse.json(
-      { error: error.message || 'Lỗi khi gọi Gemini AI' },
-      { status: 500 }
-    )
-  }
-}
+  const result = await callGeminiJSON<GeminiReadingResponse>(prompt)
+  return result
+})

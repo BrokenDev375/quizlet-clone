@@ -1,5 +1,7 @@
 'use client'
 
+import { getErrorMessage } from '@/lib/utils'
+
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -49,7 +51,8 @@ export default function SignupPage() {
       })
 
       if (!clientError && clientData?.session) {
-        window.location.href = '/dashboard'
+        router.push('/dashboard')
+        router.refresh()
         return
       }
 
@@ -75,15 +78,16 @@ export default function SignupPage() {
       if (res.ok && result.session) {
         try {
           await supabase.auth.setSession(result.session)
-        } catch (e) {}
-        window.location.href = '/dashboard'
+        } catch {}
+        router.push('/dashboard')
+        router.refresh()
         return
       } else if (res.ok) {
         setSuccessMsg('Đăng ký thành công! Bạn có thể đăng nhập ngay bây giờ.')
       } else {
         setErrorMsg(result.error || clientError?.message || 'Đăng ký thất bại')
       }
-    } catch (err: any) {
+    } catch {
       setErrorMsg('Không thể kết nối đến máy chủ. Vui lòng thử lại sau.')
     } finally {
       setLoading(false)
@@ -104,8 +108,8 @@ export default function SignupPage() {
         setErrorMsg(error.message)
         setLoading(false)
       }
-    } catch (err: any) {
-      setErrorMsg('Lỗi khi đăng ký bằng Google: ' + err.message)
+    } catch (err: unknown) {
+      setErrorMsg('Lỗi khi đăng ký bằng Google: ' + getErrorMessage(err))
       setLoading(false)
     }
   }

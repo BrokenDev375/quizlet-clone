@@ -1,19 +1,18 @@
 'use client'
 
-import { useState, useEffect, use, useRef } from 'react'
+import { useState, useEffect, useEffectEvent, use, useRef } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { FlashcardSet, Card as CardType } from '@/types/database.types'
-import { unpackCardContent } from '@/lib/quiz/card-serialization'
-import { fetchAllCards, fetchStudyProgressForCards } from '@/lib/quiz/cards-service'
-import { getStudySession, saveStudySession, clearStudySession } from '@/lib/quiz/study-session'
+import { getSetDetail, request } from '@/lib/api'
+import { learnBatch, loadProgress, saveProgress } from '@/lib/quiz/study-api'
+import { enqueueSave, progressKey, saveStudySession, clearStudySession } from '@/lib/quiz/study-session'
 import {
   QuizQuestion,
   CardProgressState,
   CardMasteryLevel,
-  generateAdaptiveLearnBatch,
-  checkWrittenAnswer,
+  advanceProgress,
+  checkAnswer,
 } from '@/lib/quiz/question-generator'
 import { speakMultilingualText, isChineseText } from '@/lib/quiz/sentence-templates'
 import { playSuccessChime, playRetryBeep } from '@/lib/quiz/speech-recognition'
@@ -22,22 +21,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import {
-  Brain,
-  ArrowLeft,
-  CheckCircle2,
-  XCircle,
-  RotateCcw,
-  Trophy,
-  Sparkles,
-  ArrowRight,
-  Volume2,
-  HelpCircle,
-  Layers,
-  Flame,
-  Check,
-  Languages,
-} from 'lucide-react'
+import { Brain, ArrowLeft, CheckCircle2, XCircle, RotateCcw, Trophy, Sparkles, ArrowRight, Volume2, Layers, Flame, Languages } from 'lucide-react'
 
 export default function LearnModePage({
   params,
@@ -52,7 +36,7 @@ export default function LearnModePage({
   const [progressMap, setProgressMap] = useState<Record<string, CardProgressState>>({})
   const [currentQueue, setCurrentQueue] = useState<QuizQuestion[]>([])
   const [currentIndex, setCurrentIndex] = useState(0)
-  const [user, setUser] = useState<any>(null)
+  const [user, setUser] = useState<{ id: string } | null>(null)
   const [showPinyin, setShowPinyin] = useState(true)
 
   // Question Interaction State
@@ -72,7 +56,6 @@ export default function LearnModePage({
 
   const writtenInputRef = useRef<HTMLInputElement>(null)
   const supabase = createClient()
-  const router = useRouter()
 
   // 1. Tải dữ liệu ban đầu và nạp tiến độ học từ Database Supabase + LocalStorage
   useEffect(() => {
@@ -80,38 +63,19 @@ export default function LearnModePage({
       const { data: { user: currentUser } } = await supabase.auth.getUser()
       setUser(currentUser)
 
-      const { data: setData } = await supabase
-        .from('sets')
-        .select('*')
-        .eq('id', setId)
-        .single()
+      const { set: setData, cards: unpacked } = await getSetDetail(setId)
 
-      if (!setData) {
-        setLoading(false)
-        return
-      }
       setSet(setData)
 
-      let unpacked: any[] = []
-      try {
-        unpacked = await fetchAllCards(supabase, setId)
-      } catch (err: any) {
-        console.error('Lỗi khi nạp danh sách thẻ:', err)
-      }
-
-      if (unpacked && unpacked.length > 0) {
+      if (unpacked.length > 0) {
         setAllCards(unpacked)
 
         // 1.1 Đọc tiến độ từ Database Supabase (study_progress theo batch)
-        let dbProgressMap: Record<string, any> = {}
+        let dbProgressMap: Awaited<ReturnType<typeof loadProgress>> = {}
         if (currentUser) {
           try {
-            dbProgressMap = await fetchStudyProgressForCards(
-              supabase,
-              currentUser.id,
-              unpacked.map((c) => c.id)
-            )
-          } catch (pErr: any) {
+            dbProgressMap = await loadProgress(setId, currentUser.id)
+          } catch (pErr) {
             console.error('Lỗi nạp study_progress:', pErr)
           }
         }
@@ -120,9 +84,9 @@ export default function LearnModePage({
         let localProgressMap: Record<string, CardProgressState> = {}
         if (typeof window !== 'undefined') {
           try {
-            const rawLocal = localStorage.getItem(`quizlet_learn_progress_${setId}`)
+            const rawLocal = localStorage.getItem(progressKey(setId, currentUser?.id))
             if (rawLocal) localProgressMap = JSON.parse(rawLocal)
-          } catch (e) {}
+          } catch {}
         }
 
         // 1.3 Hợp nhất tiến độ đã học (Ưu tiên Supabase, sau đó đến LocalStorage)
@@ -151,7 +115,7 @@ export default function LearnModePage({
           setIsFullyMastered(true)
         } else {
           // Sinh vòng học thích ứng từ các từ chưa mastered
-          const firstBatch = generateAdaptiveLearnBatch(unpacked, initialMap, 6)
+          const firstBatch = await learnBatch(setId, unpacked, initialMap)
           setCurrentQueue(firstBatch)
           setCurrentIndex(0)
         }
@@ -160,8 +124,8 @@ export default function LearnModePage({
       setLoading(false)
     }
 
-    loadData()
-  }, [setId])
+    loadData().catch(() => setLoading(false))
+  }, [setId, supabase.auth])
 
   // Focus input khi chuyển sang câu tự luận hoặc điền chỗ trống
   useEffect(() => {
@@ -188,17 +152,7 @@ export default function LearnModePage({
     if (isAnswered || currentQueue.length === 0) return
 
     const currentQ = currentQueue[currentIndex]
-    let correct = false
-
-    if (currentQ.type === 'written') {
-      correct = checkWrittenAnswer(userChoice, currentQ.targetAnswer)
-    } else if (currentQ.type === 'true_false') {
-      correct = userChoice.toLowerCase() === currentQ.targetAnswer.toLowerCase()
-    } else {
-      // Trắc nghiệm xuôi hoặc ngược
-      correct = userChoice.trim() === currentQ.targetAnswer.trim()
-    }
-
+    const correct = checkAnswer(currentQ.type, userChoice, currentQ.targetAnswer)
     setSelectedAnswer(userChoice)
     setIsCorrect(correct)
     setIsAnswered(true)
@@ -228,65 +182,18 @@ export default function LearnModePage({
       testedTypes: [],
     }
 
-    let nextLevel: CardMasteryLevel = prevCardState.level
-    let nextStreak = correct ? prevCardState.correctStreak + 1 : 0
-    let nextIncorrect = correct ? prevCardState.incorrectCount : prevCardState.incorrectCount + 1
-
-    if (!correct) {
-      // Trả lời sai -> Rớt về 'new' (chưa nhớ) để luyện lại
-      nextLevel = 'new'
-    } else {
-      // Trả lời đúng
-      if (prevCardState.level === 'new') {
-        nextLevel = 'learning'
-      } else if (prevCardState.level === 'learning') {
-        if (nextStreak >= 2) {
-          nextLevel = 'mastered' // Đã thuộc khi đúng 2 lần liên tiếp ở các dạng khác nhau
-        }
-      }
-    }
-
-    const updatedTestedTypes = Array.from(
-      new Set([...prevCardState.testedTypes, currentQ.type])
-    )
-
-    const updatedMap = {
-      ...progressMap,
-      [cardId]: {
-        cardId,
-        level: nextLevel,
-        correctStreak: nextStreak,
-        incorrectCount: nextIncorrect,
-        testedTypes: updatedTestedTypes,
-      },
-    }
-
+    const next = advanceProgress(prevCardState, currentQ.type, correct)
+    const updatedMap = { ...progressMap, [cardId]: next }
     setProgressMap(updatedMap)
 
     // 1. Lưu tức thì vào LocalStorage (0ms)
     if (typeof window !== 'undefined') {
       try {
-        localStorage.setItem(`quizlet_learn_progress_${setId}`, JSON.stringify(updatedMap))
-      } catch (e) {}
+        localStorage.setItem(progressKey(setId, user?.id), JSON.stringify(updatedMap))
+      } catch {}
     }
 
-    // 2. Lưu trực tiếp vào Database Supabase (study_progress)
-    if (user) {
-      supabase
-        .from('study_progress')
-        .upsert(
-          {
-            user_id: user.id,
-            card_id: cardId,
-            status: nextLevel,
-            correct_count: nextStreak,
-            incorrect_count: nextIncorrect,
-            last_reviewed: new Date().toISOString(),
-          },
-          { onConflict: 'user_id, card_id' }
-        )
-        .then(() => {})
-    }
+    if (user) enqueueSave(() => saveProgress(setId, user.id, next))
 
     // 3. Cập nhật phiên học
     saveStudySession({ setId, mode: 'learn', cardIndex: currentIndex })
@@ -326,12 +233,14 @@ export default function LearnModePage({
   }
 
   // 4. Bắt đầu vòng học tiếp theo
-  const startNextRound = () => {
+  const startNextRound = async () => {
+    setLoading(true)
     setShowRoundSummary(false)
     setRoundNumber((r) => r + 1)
 
     // Sinh batch câu hỏi mới thích ứng dựa trên trạng thái mới nhất
-    const nextBatch = generateAdaptiveLearnBatch(allCards, progressMap, 6)
+    const nextBatch = await learnBatch(setId, allCards, progressMap)
+    setLoading(false)
     if (nextBatch.length > 0) {
       setCurrentQueue(nextBatch)
       setCurrentIndex(0)
@@ -342,6 +251,17 @@ export default function LearnModePage({
 
   // Khởi động lại từ đầu
   const restartLearn = async () => {
+    setLoading(true)
+    try {
+      if (user) await enqueueSave(async () => {
+        await request('progress/' + setId, 'DELETE', undefined, user.id)
+      })
+      await clearStudySession(setId)
+    } catch {
+      setLoading(false)
+      alert('Không thể đặt lại tiến độ. Vui lòng thử lại.')
+      return
+    }
     const initialMap: Record<string, CardProgressState> = {}
     allCards.forEach((c) => {
       initialMap[c.id] = {
@@ -360,21 +280,12 @@ export default function LearnModePage({
 
     if (typeof window !== 'undefined') {
       try {
-        localStorage.removeItem(`quizlet_learn_progress_${setId}`)
-      } catch (e) {}
+        localStorage.removeItem(progressKey(setId, user?.id))
+      } catch {}
     }
-    if (user) {
-      try {
-        await supabase
-          .from('study_progress')
-          .delete()
-          .eq('user_id', user.id)
-          .in('card_id', allCards.map((c) => c.id))
-      } catch (e) {}
-    }
-    await clearStudySession(setId)
 
-    const firstBatch = generateAdaptiveLearnBatch(allCards, initialMap, 6)
+    const firstBatch = await learnBatch(setId, allCards, initialMap)
+    setLoading(false)
     setCurrentQueue(firstBatch)
     setCurrentIndex(0)
     setSelectedAnswer(null)
@@ -383,9 +294,10 @@ export default function LearnModePage({
   }
 
   // Xử lý phím tắt
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (isFullyMastered || showRoundSummary || currentQueue.length === 0) return
+
+
+  const onKeyDown = useEffectEvent((e: KeyboardEvent) => {
+      if (loading || isFullyMastered || showRoundSummary || currentQueue.length === 0) return
 
       const currentQ = currentQueue[currentIndex]
       if (!currentQ) return
@@ -414,11 +326,13 @@ export default function LearnModePage({
           handleAnswer('false')
         }
       }
-    }
+  })
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => onKeyDown(e)
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isAnswered, currentIndex, currentQueue, isFullyMastered, showRoundSummary])
+  }, [])
 
   if (loading) {
     return (
@@ -1141,4 +1055,3 @@ export default function LearnModePage({
     </div>
   )
 }
-

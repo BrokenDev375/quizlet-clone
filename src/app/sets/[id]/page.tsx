@@ -1,47 +1,19 @@
 'use client'
 
-import { useEffect, useState, use } from 'react'
+import type { User as AuthUser } from '@supabase/supabase-js'
+
+import { useEffect, useEffectEvent, useState, use } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { FlashcardSet, Card as CardType, SetStudySession } from '@/types/database.types'
-import { unpackCardContent } from '@/lib/quiz/card-serialization'
-import { fetchAllCards } from '@/lib/quiz/cards-service'
+import { getSetDetail, request } from '@/lib/api'
 import { getStudySession, saveStudySession, clearStudySession } from '@/lib/quiz/study-session'
 import AddToFolderModal from '@/components/folders/AddToFolderModal'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
-import { 
-  BookOpen, 
-  Brain, 
-  FileCheck2, 
-  Gamepad2, 
-  Mic,
-  Headphones,
-  MessageSquare,
-  BookMarked,
-  BookOpenText,
-  Languages,
-  Edit3, 
-  ChevronLeft, 
-  ChevronRight, 
-  RotateCw, 
-  Volume2, 
-  Shuffle, 
-  ArrowLeft, 
-  Maximize2, 
-  User, 
-  Calendar,
-  Lock,
-  Globe,
-  Trash2,
-  Sparkles,
-  Play,
-  RotateCcw,
-  ArrowRight,
-  FolderPlus,
-} from 'lucide-react'
+import { Brain, FileCheck2, Gamepad2, Mic, Headphones, MessageSquare, BookMarked, BookOpenText, Languages, Edit3, ChevronLeft, ChevronRight, RotateCw, Volume2, Shuffle, ArrowLeft, Lock, Globe, Trash2, Sparkles, Play, RotateCcw, FolderPlus } from 'lucide-react'
 
 export default function SetDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params)
@@ -52,9 +24,8 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
   const [currentIndex, setCurrentIndex] = useState(0)
   const [isFlipped, setIsFlipped] = useState(false)
   const [loading, setLoading] = useState(true)
-  const [user, setUser] = useState<any>(null)
+  const [user, setUser] = useState<AuthUser | null>(null)
   const [isShuffled, setIsShuffled] = useState(false)
-  const [flippedSide, setFlippedSide] = useState<'term' | 'definition'>('term') // start with term
   const [savedSession, setSavedSession] = useState<SetStudySession | null>(null)
   const [folderModalOpen, setFolderModalOpen] = useState(false)
   const router = useRouter()
@@ -66,63 +37,26 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
       setUser(user)
 
       // Fetch Set info
-      const { data: setData, error: setError } = await supabase
-        .from('sets')
-        .select(`
-          *,
-          profiles:owner_id (id, username, full_name, avatar_url)
-        `)
-        .eq('id', setId)
-        .single()
-
-      if (setError || !setData) {
-        setLoading(false)
-        return
-      }
+      const { set: setData, cards: unpacked } = await getSetDetail(setId)
 
       setSet(setData)
 
-      // Fetch all Cards with auto-pagination
-      try {
-        const unpackedCards = await fetchAllCards(supabase, setId)
-        setCards(unpackedCards)
-
-        // Lấy tiến độ học gần nhất (LocalStorage + Supabase)
-        try {
-          const session = await getStudySession(setId)
-          if (session && session.last_card_index > 0) {
-            setSavedSession(session)
-            if (session.last_mode === 'flashcard') {
-              setCurrentIndex(Math.min(session.last_card_index, unpackedCards.length - 1))
-            }
-          }
-        } catch (e) {}
-      } catch (cardsErr) {
-        console.error('Lỗi khi nạp danh sách thẻ:', cardsErr)
+      setCards(unpacked)
+      const session = await getStudySession(setId)
+      if (session && session.last_card_index > 0 && unpacked.length) {
+        setSavedSession(session)
+        if (session.last_mode === 'flashcard') {
+          setCurrentIndex(Math.min(session.last_card_index, unpacked.length - 1))
+        }
       }
-
       setLoading(false)
     }
 
-    fetchData()
-  }, [setId])
+    fetchData().catch(() => setLoading(false))
+  }, [setId, supabase.auth])
 
   // Keyboard navigation
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.code === 'Space') {
-        e.preventDefault()
-        setIsFlipped((prev) => !prev)
-      } else if (e.code === 'ArrowRight') {
-        handleNext()
-      } else if (e.code === 'ArrowLeft') {
-        handlePrev()
-      }
-    }
 
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [cards.length, currentIndex])
 
   const handleNext = () => {
     if (currentIndex < cards.length - 1) {
@@ -171,9 +105,31 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
 
   const handleDeleteSet = async () => {
     if (!confirm('Bạn có chắc chắn muốn xóa học phần này không?')) return
-    await supabase.from('sets').delete().eq('id', setId)
+    try {
+      await request('sets/' + setId, 'DELETE')
+    } catch {
+      alert('Không thể xóa học phần. Vui lòng thử lại.')
+      return
+    }
     router.push('/dashboard')
   }
+
+  const onKeyDown = useEffectEvent((e: KeyboardEvent) => {
+      if (e.code === 'Space') {
+        e.preventDefault()
+        setIsFlipped((prev) => !prev)
+      } else if (e.code === 'ArrowRight') {
+        handleNext()
+      } else if (e.code === 'ArrowLeft') {
+        handlePrev()
+      }
+  })
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => onKeyDown(e)
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [])
 
   if (loading) {
     return (
@@ -293,7 +249,12 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
               size="sm"
               variant="ghost"
               onClick={async () => {
-                await clearStudySession(setId)
+                try {
+                  await clearStudySession(setId)
+                } catch {
+                  alert('Chưa xóa được tiến độ. Vui lòng thử lại.')
+                  return
+                }
                 setSavedSession(null)
                 setCurrentIndex(0)
               }}

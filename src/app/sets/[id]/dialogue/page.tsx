@@ -1,32 +1,20 @@
 'use client'
 
+import { getErrorMessage } from '@/lib/utils'
+
 import { useState, useEffect, use } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
 import { FlashcardSet, Card as CardType } from '@/types/database.types'
-import { unpackCardContent } from '@/lib/quiz/card-serialization'
-import { fetchAllCards } from '@/lib/quiz/cards-service'
+import { getSetDetail } from '@/lib/api'
 import {
   generateDialogueFromCards,
   DialogueLine,
 } from '@/lib/quiz/advanced-skills'
 import { speakMultilingualText } from '@/lib/quiz/sentence-templates'
 import { Button, buttonVariants } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import {
-  MessageSquare,
-  Volume2,
-  ArrowLeft,
-  Eye,
-  EyeOff,
-  User,
-  Sparkles,
-  RotateCcw,
-  CheckCircle2,
-  Play,
-} from 'lucide-react'
+
+
+import { MessageSquare, Volume2, ArrowLeft, Eye, EyeOff, Sparkles, Play } from 'lucide-react'
 
 export default function DialoguePage({
   params,
@@ -43,31 +31,14 @@ export default function DialoguePage({
   const [showTranslations, setShowTranslations] = useState(true)
   const [loading, setLoading] = useState(true)
 
-  const supabase = createClient()
-  const router = useRouter()
 
   useEffect(() => {
     async function loadData() {
-      const { data: setData } = await supabase
-        .from('sets')
-        .select('*')
-        .eq('id', setId)
-        .single()
+      const { set: setData, cards: unpacked } = await getSetDetail(setId)
 
-      if (!setData) {
-        setLoading(false)
-        return
-      }
       setSet(setData)
 
-      let unpacked: any[] = []
-      try {
-        unpacked = await fetchAllCards(supabase, setId)
-      } catch (err: any) {
-        console.error('Lỗi khi nạp danh sách thẻ:', err)
-      }
-
-      if (unpacked && unpacked.length > 0) {
+      if (unpacked.length > 0) {
         setCards(unpacked)
         const lines = generateDialogueFromCards(unpacked)
         setDialogueLines(lines)
@@ -76,7 +47,7 @@ export default function DialoguePage({
       setLoading(false)
     }
 
-    loadData()
+    loadData().catch(() => setLoading(false))
   }, [setId])
 
   const handlePlayLine = (line: DialogueLine) => {
@@ -105,7 +76,7 @@ export default function DialoguePage({
       const res = await fetch('/api/ai/dialogue', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ cards, setTitle: set.title }),
+        body: JSON.stringify({ cards: cards.slice(0, 8), setTitle: set.title }),
       })
 
       if (!res.ok) {
@@ -118,9 +89,9 @@ export default function DialoguePage({
         setDialogueLines(aiData.lines)
         setActiveLineId(null)
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.warn('AI dialogue fallback:', err)
-      setAiError(err.message || 'Lỗi khi gọi Gemini AI')
+      setAiError(getErrorMessage(err) || 'Lỗi khi gọi Gemini AI')
     } finally {
       setIsGeneratingAI(false)
     }

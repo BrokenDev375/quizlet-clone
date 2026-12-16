@@ -1,43 +1,21 @@
 'use client'
 
-import { useState, useEffect, use, useRef } from 'react'
+import { useState, useEffect, use, useRef, useSyncExternalStore } from 'react'
+import { getSpeechRecognition, type SpeechRecognitionInstance } from '@/types/speech-recognition'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
 import { FlashcardSet, Card as CardType } from '@/types/database.types'
-import { unpackCardContent } from '@/lib/quiz/card-serialization'
-import { fetchAllCards } from '@/lib/quiz/cards-service'
+import { getSetDetail } from '@/lib/api'
 import { getStudySession, saveStudySession } from '@/lib/quiz/study-session'
-import {
-  scorePronunciation,
-  scoreMultipleTranscripts,
-  SpeechScoreResult,
-  playSuccessChime,
-  playRetryBeep,
-} from '@/lib/quiz/speech-recognition'
+import { scoreMultipleTranscripts, SpeechScoreResult, playSuccessChime, playRetryBeep } from '@/lib/quiz/speech-recognition'
 import { speakMultilingualText, isChineseText, generateContextualCloze } from '@/lib/quiz/sentence-templates'
 import { pinyin } from 'pinyin-pro'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
-import {
-  Mic,
-  MicOff,
-  Volume2,
-  Play,
-  RotateCcw,
-  ArrowRight,
-  ArrowLeft,
-  Sparkles,
-  Trophy,
-  CheckCircle2,
-  XCircle,
-  HelpCircle,
-  MessageSquare,
-  BookOpen,
-  Languages,
-} from 'lucide-react'
+import { Mic, Volume2, RotateCcw, ArrowRight, ArrowLeft, Sparkles, Trophy, CheckCircle2, XCircle, MessageSquare, BookOpen, Languages } from 'lucide-react'
+
+const subscribeToSpeechSupport = () => () => {}
 
 export default function SpeakPracticePage({
   params,
@@ -55,40 +33,22 @@ export default function SpeakPracticePage({
   const [targetMode, setTargetMode] = useState<'term' | 'sentence'>('term')
   const [loading, setLoading] = useState(true)
   const [isListening, setIsListening] = useState(false)
-  const [speechSupported, setSpeechSupported] = useState(true)
+  const speechSupported = useSyncExternalStore(subscribeToSpeechSupport, () => Boolean(getSpeechRecognition()), () => true)
   const [scoreResult, setScoreResult] = useState<SpeechScoreResult | null>(null)
-  const [audioSpeed, setAudioSpeed] = useState<0.75 | 1.0>(1.0)
   const [resultsHistory, setResultsHistory] = useState<Record<string, SpeechScoreResult>>({})
   const [isCompleted, setIsCompleted] = useState(false)
   const [isGeneratingAI, setIsGeneratingAI] = useState(false)
   const [showPinyin, setShowPinyin] = useState(true)
 
-  const recognitionRef = useRef<any>(null)
-  const supabase = createClient()
-  const router = useRouter()
+  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null)
 
   useEffect(() => {
     async function loadData() {
-      const { data: setData } = await supabase
-        .from('sets')
-        .select('*')
-        .eq('id', setId)
-        .single()
+      const { set: setData, cards: unpacked } = await getSetDetail(setId)
 
-      if (!setData) {
-        setLoading(false)
-        return
-      }
       setSet(setData)
 
-      let unpacked: any[] = []
-      try {
-        unpacked = await fetchAllCards(supabase, setId)
-      } catch (err: any) {
-        console.error('Lỗi khi nạp danh sách thẻ:', err)
-      }
-
-      if (unpacked && unpacked.length > 0) {
+      if (unpacked.length > 0) {
         setCards(unpacked)
 
         // Phục hồi tiến độ
@@ -97,13 +57,13 @@ export default function SpeakPracticePage({
           if (session && session.last_mode === 'speak' && session.last_card_index > 0) {
             setCurrentIndex(Math.min(session.last_card_index, unpacked.length - 1))
           }
-        } catch (e) {}
+        } catch {}
       }
 
       setLoading(false)
     }
 
-    loadData()
+    loadData().catch(() => setLoading(false))
   }, [setId])
 
   const handleGenerateAISentences = async () => {
@@ -113,14 +73,14 @@ export default function SpeakPracticePage({
       const res = await fetch('/api/ai/sentences', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ cards, setTitle: set?.title }),
+        body: JSON.stringify({ cards: cards.slice(0, 20), setTitle: set?.title }),
       })
 
       if (res.ok) {
         const data = await res.json()
         if (data.sentences && Array.isArray(data.sentences) && data.sentences.length > 0) {
           const sentenceMap = new Map<string, { sentence: string; translation?: string }>(
-            data.sentences.map((s: any) => [
+            data.sentences.map((s: { term: string; sentence: string; translation?: string }) => [
               s.term,
               { sentence: String(s.sentence), translation: s.translation ? String(s.translation) : undefined },
             ])
@@ -131,7 +91,7 @@ export default function SpeakPracticePage({
               return {
                 ...c,
                 example_sentence: aiData?.sentence || c.example_sentence,
-                sentence_translation: aiData?.translation || (c as any).sentence_translation,
+                sentence_translation: aiData?.translation || c.sentence_translation,
               }
             })
           )
@@ -154,7 +114,7 @@ export default function SpeakPracticePage({
 
   const rawSentence = clozeData ? clozeData.fullSentence : ''
   const sentenceTranslation =
-    (currentCard as any)?.sentence_translation || clozeData?.translation || ''
+    currentCard?.sentence_translation || clozeData?.translation || ''
 
   const activeTarget = targetMode === 'sentence' ? rawSentence : currentCard?.term || ''
 
@@ -162,10 +122,9 @@ export default function SpeakPracticePage({
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const SpeechRecognition =
-        (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
+        getSpeechRecognition()
 
       if (!SpeechRecognition) {
-        setSpeechSupported(false)
         return
       }
 
@@ -174,7 +133,7 @@ export default function SpeakPracticePage({
       recognition.interimResults = false
       recognition.maxAlternatives = 5
 
-      recognition.onresult = (event: any) => {
+      recognition.onresult = (event) => {
         setIsListening(false)
 
         if (cards.length > 0 && currentIndex < cards.length) {
@@ -218,7 +177,7 @@ export default function SpeakPracticePage({
         }
       }
 
-      recognition.onerror = (event: any) => {
+      recognition.onerror = (event) => {
         console.error('Speech recognition error:', event.error)
         setIsListening(false)
       }
@@ -229,9 +188,19 @@ export default function SpeakPracticePage({
 
       recognitionRef.current = recognition
     }
+    return () => {
+      const recognition = recognitionRef.current
+      if (recognition) {
+        recognition.onresult = null
+        recognition.onerror = null
+        recognition.onend = null
+        recognition.abort()
+      }
+      recognitionRef.current = null
+    }
   }, [cards, currentIndex, targetMode])
 
-  const handleSpeakSample = (text: string, speed = audioSpeed) => {
+  const handleSpeakSample = (text: string) => {
     if (!text) return
     speakMultilingualText(text)
   }
@@ -602,7 +571,7 @@ export default function SpeakPracticePage({
                       type="button"
                       variant="ghost"
                       size="sm"
-                      onClick={() => handleSpeakSample(rawSentence, 1.0)}
+                      onClick={() => handleSpeakSample(rawSentence)}
                       className="size-8 p-0 shrink-0 text-indigo-600 hover:bg-indigo-500/10 rounded-lg"
                       title="Nghe phát âm cả câu"
                     >
@@ -684,7 +653,7 @@ export default function SpeakPracticePage({
               type="button"
               variant="ghost"
               size="sm"
-              onClick={() => handleSpeakSample(activeTarget, 1.0)}
+              onClick={() => handleSpeakSample(activeTarget)}
               className="gap-1.5 text-xs font-semibold rounded-xl hover:bg-background"
             >
               <Volume2 className="size-4 text-indigo-600" /> Nghe phát âm mẫu
@@ -767,7 +736,7 @@ export default function SpeakPracticePage({
               <div className="text-xs space-y-1 bg-card/60 p-3 rounded-xl border border-border/50">
                 <p className="text-muted-foreground font-semibold">Máy thu được:</p>
                 <p className="font-medium text-foreground italic">
-                  "{scoreResult.transcript || '(Không nghe rõ âm thanh)'}"
+                  &quot;{scoreResult.transcript || '(Không nghe rõ âm thanh)'}&quot;
                 </p>
                 {getPinyinString(scoreResult.transcript) && (
                   <p className="text-[11px] font-mono text-muted-foreground pt-0.5">
@@ -859,4 +828,3 @@ export default function SpeakPracticePage({
     </div>
   )
 }
-

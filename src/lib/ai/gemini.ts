@@ -1,3 +1,5 @@
+import 'server-only'
+
 /**
  * Google Gemini AI Client for Generating Reading Passages, Dialogues, and Grammar Exercises
  */
@@ -41,16 +43,14 @@ export interface GeminiGrammarResponse {
  * Hàm phân tích và tự động phục hồi JSON an toàn (Chống lỗi Unterminated string / Cắt ngắn)
  */
 export function safeParseJSON<T>(rawText: string): T {
-  let cleaned = rawText
+  const cleaned = rawText
     .replace(/```json\s*/gi, '')
     .replace(/```\s*$/gi, '')
     .trim()
 
   try {
     return JSON.parse(cleaned) as T
-  } catch (initialErr: any) {
-    console.warn('JSON parse warning, running safe recovery:', initialErr.message)
-
+  } catch {
     // Thử làm sạch các dấu ngoặc kép lồng nhau hoặc ký tự điều khiển
     try {
       // Tìm khối JSON hợp lệ từ ký tự { đầu tiên đến ký tự } cuối cùng
@@ -61,7 +61,7 @@ export function safeParseJSON<T>(rawText: string): T {
         const extracted = cleaned.substring(startIdx, endIdx + 1)
         return JSON.parse(extracted) as T
       }
-    } catch (secondErr) {}
+    } catch { /* Report invalid JSON below. */ }
 
     throw new Error('Dữ liệu JSON từ AI bị lỗi định dạng. Vui lòng bấm thử lại!')
   }
@@ -71,7 +71,7 @@ export function safeParseJSON<T>(rawText: string): T {
  * Gọi Google Gemini API với cơ chế tự động thử lại (Retry) & chuyển đổi Model khi bị 503 High Demand
  */
 export async function callGeminiJSON<T>(prompt: string): Promise<T> {
-  const apiKey = process.env.GEMINI_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY
+  const apiKey = process.env.GEMINI_API_KEY
 
   if (!apiKey) {
     throw new Error('Chưa cấu hình GEMINI_API_KEY trong .env.local')
@@ -85,16 +85,20 @@ export async function callGeminiJSON<T>(prompt: string): Promise<T> {
     'gemini-3.6-flash',      // 20 RPD, 5 RPM
     'gemini-3.5-flash',      // 20 RPD, 5 RPM
   ]
-  let lastError: any = null
+  let lastError: Error | null = null
 
+  const deadline = Date.now() + 25_000
   for (let attempt = 0; attempt < 2; attempt++) {
     for (const model of models) {
+      if (Date.now() >= deadline) throw new Error("AI timeout")
       try {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`
 
         const response = await fetch(url, {
           method: 'POST',
+          signal: AbortSignal.timeout(Math.min(15000, Math.max(1, deadline - Date.now()))),
           headers: {
+            'x-goog-api-key': apiKey,
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
@@ -114,8 +118,6 @@ export async function callGeminiJSON<T>(prompt: string): Promise<T> {
 
         if (!response.ok) {
           const status = response.status
-          const errorText = await response.text()
-          console.warn(`Gemini model ${model} returned status ${status}:`, errorText)
 
           // Nếu gặp lỗi 503 (High Demand) hoặc 429 (Rate Limit) -> Thử model tiếp theo
           if (status === 503 || status === 429) {
@@ -136,8 +138,8 @@ export async function callGeminiJSON<T>(prompt: string): Promise<T> {
         }
 
         return safeParseJSON<T>(rawText)
-      } catch (err: any) {
-        lastError = err
+      } catch (err) {
+        lastError = err instanceof Error ? err : new Error()
       }
     }
 

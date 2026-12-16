@@ -13,7 +13,7 @@ export type EnrichedCard = CardType & {
 /**
  * Giải mã definition để trích xuất phonetic và example_sentence nếu được lưu kết hợp
  */
-export function unpackCardContent(card: any): EnrichedCard {
+export function unpackCardContent(card: Partial<CardType>): EnrichedCard {
   let cleanDef = card.definition || ''
   let phonetic = card.phonetic || ''
   let example = card.example_sentence || ''

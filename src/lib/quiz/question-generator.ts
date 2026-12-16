@@ -96,17 +96,30 @@ export function generateQuestionForCard(
   allCards: (CardType & { example_sentence?: string | null })[],
   type: QuestionType
 ): QuizQuestion {
-  const otherCards = allCards.filter((c) => c.id !== card.id)
+  const otherCards: CardType[] = []
+  if (type.startsWith('mc_') || type === 'true_false') {
+    // Sample at most three distinct distractors without sorting the whole deck per question.
+    const count = Math.min(3, allCards.length - 1)
+    const used = new Set([card.id])
+    for (let i = 0; i < count; i++) {
+      let index = Math.floor(Math.random() * allCards.length)
+      let scanned = 0
+      while (used.has(allCards[index].id) && scanned < allCards.length) {
+        index = (index + 1) % allCards.length
+        scanned++
+      }
+      if (scanned === allCards.length) break
+      used.add(allCards[index].id)
+      otherCards.push(allCards[index])
+    }
+  }
   const qId = `${card.id}_${type}_${Math.random().toString(36).substring(2, 7)}`
   const isZh = isChineseText(card.term)
 
   switch (type) {
     case 'mc_term_to_def': {
       // Cho Thuật ngữ -> Chọn Định nghĩa (4 đáp án)
-      const distractors = otherCards
-        .sort(() => Math.random() - 0.5)
-        .slice(0, 3)
-        .map((c) => c.definition)
+      const distractors = otherCards.map((c) => c.definition)
 
       const options = [...distractors, card.definition].sort(
         () => Math.random() - 0.5
@@ -126,10 +139,7 @@ export function generateQuestionForCard(
 
     case 'mc_def_to_term': {
       // Cho Định nghĩa -> Chọn Thuật ngữ (4 đáp án - Đảo chiều)
-      const distractors = otherCards
-        .sort(() => Math.random() - 0.5)
-        .slice(0, 3)
-        .map((c) => c.term)
+      const distractors = otherCards.map((c) => c.term)
 
       const options = [...distractors, card.term].sort(
         () => Math.random() - 0.5
@@ -149,12 +159,13 @@ export function generateQuestionForCard(
 
     case 'true_false': {
       // Cho Thuật ngữ + 1 Định nghĩa (đúng hoặc ghép nhầm) -> Hỏi Đúng hay Sai
-      const isActuallyTrue = Math.random() > 0.5 || otherCards.length === 0
+      const useOwnDefinition = Math.random() > 0.5 || otherCards.length === 0
       const randomOther =
         otherCards.length > 0
           ? otherCards[Math.floor(Math.random() * otherCards.length)]
           : card
-      const displayDef = isActuallyTrue ? card.definition : randomOther.definition
+      const displayDef = useOwnDefinition ? card.definition : randomOther.definition
+      const isActuallyTrue = displayDef === card.definition
 
       return {
         id: qId,
@@ -288,23 +299,32 @@ export function generateCustomTestQuestions(
           'cloze_fill_blank',
         ] as QuestionType[])
 
-  // 1. Tạo TOÀN BỘ tổ hợp độc nhất (Card x Type)
-  const uniquePool: QuizQuestion[] = []
+  // Shuffle lightweight card/type pairs before generating distractors and hints.
+  const pool = allCards.flatMap(card => enabledTypes.map(type => ({ card, type })))
+  const count = Math.min(Math.max(1, config.questionCount), pool.length)
+  const questions: QuizQuestion[] = []
+  for (let i = 0; i < count; i++) {
+    const j = i + Math.floor(Math.random() * (pool.length - i))
+    const selected = pool[j]
+    pool[j] = pool[i]
+    questions.push(generateQuestionForCard(selected.card, allCards, selected.type))
+  }
+  return questions
+}
 
-  allCards.forEach((card) => {
-    enabledTypes.forEach((type) => {
-      uniquePool.push(generateQuestionForCard(card, allCards, type))
-    })
-  })
+export function checkAnswer(type: QuestionType, answer: string, target: string) {
+  if (type === 'written' || type === 'cloze_fill_blank') return checkWrittenAnswer(answer, target)
+  if (type === 'true_false') return answer.toLowerCase() === target.toLowerCase()
+  return answer.trim() === target.trim()
+}
 
-  // 2. Xáo trộn toàn bộ tổ hợp độc nhất
-  const shuffledPool = [...uniquePool].sort(() => Math.random() - 0.5)
-
-  // 3. Giới hạn tối đa bằng kích thước của uniquePool
-  const finalCount = Math.min(
-    Math.max(1, config.questionCount),
-    shuffledPool.length
-  )
-
-  return shuffledPool.slice(0, finalCount)
+export function advanceProgress(previous: CardProgressState, type: QuestionType, correct: boolean): CardProgressState {
+  const correctStreak = correct ? previous.correctStreak + 1 : 0
+  return {
+    cardId: previous.cardId,
+    level: !correct ? 'new' : previous.level !== 'new' && correctStreak >= 2 ? 'mastered' : 'learning',
+    correctStreak,
+    incorrectCount: previous.incorrectCount + (correct ? 0 : 1),
+    testedTypes: Array.from(new Set([...previous.testedTypes, type])),
+  }
 }

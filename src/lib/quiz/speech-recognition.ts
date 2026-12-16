@@ -237,7 +237,7 @@ export function scoreMultipleTranscripts(
 export function playSuccessChime() {
   if (typeof window === 'undefined') return
   try {
-    const AudioCtx = window.AudioContext || (window as any).webkitAudioContext
+    const AudioCtx = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
     if (!AudioCtx) return
     const ctx = new AudioCtx()
 
@@ -259,7 +259,7 @@ export function playSuccessChime() {
       osc.start(ctx.currentTime + index * 0.08)
       osc.stop(ctx.currentTime + index * 0.08 + 0.35)
     })
-  } catch (e) {}
+  } catch {}
 }
 
 /**
@@ -268,7 +268,7 @@ export function playSuccessChime() {
 export function playRetryBeep() {
   if (typeof window === 'undefined') return
   try {
-    const AudioCtx = window.AudioContext || (window as any).webkitAudioContext
+    const AudioCtx = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
     if (!AudioCtx) return
     const ctx = new AudioCtx()
 
@@ -287,5 +287,5 @@ export function playRetryBeep() {
 
     osc.start(ctx.currentTime)
     osc.stop(ctx.currentTime + 0.3)
-  } catch (e) {}
+  } catch {}
 }

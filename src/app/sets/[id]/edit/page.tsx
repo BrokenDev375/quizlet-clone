@@ -1,5 +1,7 @@
 'use client'
 
+import { getErrorMessage } from '@/lib/utils'
+
 import { useState, useEffect, use } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -9,8 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent } from '@/components/ui/card'
-import { unpackCardContent, packCardDefinition } from '@/lib/quiz/card-serialization'
-import { fetchAllCards, insertCardsInBatches } from '@/lib/quiz/cards-service'
+import { getSetDetail, request } from '@/lib/api'
 import { Plus, Trash2, Globe, Lock, ArrowLeft, Loader2, AlertCircle, Wand2, FileSpreadsheet } from 'lucide-react'
 import QuickImportModal, { ParsedCardItem } from '@/components/QuickImportModal'
 
@@ -26,6 +27,7 @@ export default function EditSetPage({ params }: { params: Promise<{ id: string }
   const resolvedParams = use(params)
   const setId = resolvedParams.id
 
+  const [version, setVersion] = useState<string>()
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [isPublic, setIsPublic] = useState(true)
@@ -46,17 +48,7 @@ export default function EditSetPage({ params }: { params: Promise<{ id: string }
       }
 
       // Fetch Set
-      const { data: setData, error: setError } = await supabase
-        .from('sets')
-        .select('*')
-        .eq('id', setId)
-        .single()
-
-      if (setError || !setData) {
-        setErrorMsg('Không tìm thấy học phần.')
-        setInitialLoading(false)
-        return
-      }
+      const { set: setData, cards: unpacked } = await getSetDetail(setId)
 
       if (setData.owner_id !== user.id) {
         setErrorMsg('Bạn không có quyền chỉnh sửa học phần này.')
@@ -64,23 +56,20 @@ export default function EditSetPage({ params }: { params: Promise<{ id: string }
         return
       }
 
+      setVersion(setData.updated_at)
       setTitle(setData.title)
       setDescription(setData.description || '')
       setIsPublic(setData.is_public)
 
-      // Fetch all Cards with auto-pagination
-      try {
-        const unpackedCards = await fetchAllCards(supabase, setId)
-        setCards(unpackedCards)
-      } catch (err: any) {
-        console.error('Lỗi khi nạp danh sách thẻ:', err)
-      }
-
+      setCards(unpacked)
       setInitialLoading(false)
     }
 
-    loadData()
-  }, [setId])
+    loadData().catch(() => {
+      setErrorMsg('Không thể tải học phần.')
+      setInitialLoading(false)
+    })
+  }, [setId, router, supabase.auth])
 
   const handleAddCard = () => {
     setCards([
@@ -109,7 +98,7 @@ export default function EditSetPage({ params }: { params: Promise<{ id: string }
           if (autoPinyin) {
             updated[index].phonetic = autoPinyin
           }
-        } catch (e) {}
+        } catch {}
       }
     }
 
@@ -121,7 +110,7 @@ export default function EditSetPage({ params }: { params: Promise<{ id: string }
       if (c.term && /[\u4e00-\u9fa5]/.test(c.term)) {
         try {
           return { ...c, phonetic: pinyin(c.term.trim()) }
-        } catch (e) {
+        } catch {
           return c
         }
       }
@@ -132,7 +121,6 @@ export default function EditSetPage({ params }: { params: Promise<{ id: string }
 
   const handleCardsImported = (importedCards: ParsedCardItem[], mode: 'append' | 'replace') => {
     const formatted: CardItem[] = importedCards.map((c) => ({
-      id: c.id || Math.random().toString(36).substring(2, 9),
       term: c.term,
       phonetic: c.phonetic || '',
       definition: c.definition,
@@ -165,33 +153,14 @@ export default function EditSetPage({ params }: { params: Promise<{ id: string }
     setLoading(true)
 
     try {
-      // 1. Update set metadata
-      const { error: updateSetError } = await supabase
-        .from('sets')
-        .update({
-          title: title.trim(),
-          description: description.trim() || null,
-          is_public: isPublic,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', setId)
-
-      if (updateSetError) throw updateSetError
-
-      // 2. Refresh cards: Delete all existing and re-insert theo từng batch
-      const { error: deleteCardsError } = await supabase
-        .from('cards')
-        .delete()
-        .eq('set_id', setId)
-
-      if (deleteCardsError) throw deleteCardsError
-
-      await insertCardsInBatches(supabase, setId, validCards, 500)
+      await request('sets/' + setId, 'PATCH', {
+        version, title, description, is_public: isPublic, cards: validCards,
+      })
 
       router.push(`/sets/${setId}`)
       router.refresh()
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Lỗi khi cập nhật học phần')
+    } catch (err: unknown) {
+      setErrorMsg(getErrorMessage(err) || 'Lỗi khi cập nhật học phần')
       setLoading(false)
     }
   }

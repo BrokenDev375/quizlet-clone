@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { createClient } from '@/lib/supabase/client'
 import { Folder } from '@/types/database.types'
 import {
   fetchUserFolders,
@@ -31,8 +30,12 @@ interface AddToFolderModalProps {
   onChanged?: () => void
 }
 
-export default function AddToFolderModal({
-  isOpen,
+export default function AddToFolderModal(props: AddToFolderModalProps) {
+  if (!props.isOpen) return null
+  return <AddToFolderModalContent key={props.userId + props.setId} {...props} />
+}
+
+function AddToFolderModalContent({
   onClose,
   setId,
   setTitle,
@@ -46,12 +49,11 @@ export default function AddToFolderModal({
   const [creating, setCreating] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [missingTable, setMissingTable] = useState(false)
-  const supabase = createClient()
 
   const loadFolders = async () => {
     setLoading(true)
     setErrorMsg(null)
-    const { folders: data, missingTable: isMissing, error } = await fetchUserFolders(supabase, userId)
+    const { folders: data, missingTable: isMissing, error } = await fetchUserFolders()
     if (isMissing) {
       setMissingTable(true)
     } else if (error) {
@@ -63,12 +65,20 @@ export default function AddToFolderModal({
   }
 
   useEffect(() => {
-    if (isOpen && userId) {
-      loadFolders()
-    }
-  }, [isOpen, userId, setId])
+    let active = true
+    fetchUserFolders().then(({ folders: data, missingTable: missing, error }) => {
+      if (!active) return
+      setMissingTable(missing)
+      setFolders(data)
+      setErrorMsg(error ? 'Không thể tải danh sách thư mục.' : null)
+    }).catch(() => {
+      if (active) setErrorMsg('Không thể tải danh sách thư mục.')
+    }).finally(() => {
+      if (active) setLoading(false)
+    })
+    return () => { active = false }
+  }, [userId, setId])
 
-  if (!isOpen) return null
 
   const isSetInFolder = (folder: Folder) =>
     (folder.folder_sets || []).some((fs) => fs.set_id === setId)
@@ -79,8 +89,8 @@ export default function AddToFolderModal({
     const currentlyIn = isSetInFolder(folder)
 
     const { error } = currentlyIn
-      ? await removeSetFromFolder(supabase, folder.id, setId)
-      : await addSetToFolder(supabase, folder.id, setId)
+      ? await removeSetFromFolder(folder.id, setId)
+      : await addSetToFolder(folder.id, setId)
 
     if (error) {
       setErrorMsg('Không thể cập nhật thư mục. Vui lòng thử lại.')
@@ -109,7 +119,7 @@ export default function AddToFolderModal({
 
     setCreating(true)
     setErrorMsg(null)
-    const { folder, error } = await createFolder(supabase, userId, {
+    const { folder, error } = await createFolder({
       name: newFolderName.trim(),
       color: 'indigo',
     })
@@ -121,7 +131,13 @@ export default function AddToFolderModal({
     }
 
     // Automatically add current set to the newly created folder
-    await addSetToFolder(supabase, folder.id, setId)
+    const linked = await addSetToFolder(folder.id, setId)
+    if (linked.error) {
+      setCreating(false)
+      await loadFolders()
+      setErrorMsg('Đã tạo thư mục nhưng chưa thêm được học phần.')
+      return
+    }
     const updatedFolder: Folder = {
       ...folder,
       folder_sets: [{ set_id: setId }],

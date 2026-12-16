@@ -108,8 +108,7 @@ export function generateDialogueFromCards(
  * 2. Thuật toán sinh NHIỀU BÀI ĐỌC HIỂU PHONG PHÚ & BỘ CÂU HỎI ĐA DẠNG
  */
 export function generateMultipleReadingPassages(
-  cards: (CardType & { phonetic?: string; example_sentence?: string })[],
-  setTitle: string
+  cards: (CardType & { phonetic?: string; example_sentence?: string })[]
 ): ReadingPassage[] {
   if (cards.length === 0) return []
 

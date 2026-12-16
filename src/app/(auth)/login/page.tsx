@@ -1,5 +1,7 @@
 'use client'
 
+import { getErrorMessage } from '@/lib/utils'
+
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -41,7 +43,8 @@ export default function LoginPage() {
 
       if (!clientError && clientData?.session) {
         // Đăng nhập thành công qua SDK
-        window.location.href = '/dashboard'
+        router.push('/dashboard')
+        router.refresh()
         return
       }
 
@@ -58,8 +61,9 @@ export default function LoginPage() {
         // Đồng bộ session vào client SDK
         try {
           await supabase.auth.setSession(result.session)
-        } catch (e) {}
-        window.location.href = '/dashboard'
+        } catch {}
+        router.push('/dashboard')
+        router.refresh()
         return
       }
 
@@ -71,7 +75,7 @@ export default function LoginPage() {
           setErrorMsg(raw || 'Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.')
         }
       }
-    } catch (err: any) {
+    } catch {
       setErrorMsg('Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng của bạn.')
     } finally {
       setLoading(false)
@@ -92,8 +96,8 @@ export default function LoginPage() {
         setErrorMsg(error.message)
         setLoading(false)
       }
-    } catch (err: any) {
-      setErrorMsg('Không thể đăng nhập bằng Google: ' + err.message)
+    } catch (err: unknown) {
+      setErrorMsg('Không thể đăng nhập bằng Google: ' + getErrorMessage(err))
       setLoading(false)
     }
   }
