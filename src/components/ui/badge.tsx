@@ -15,7 +15,7 @@ const badgeVariants = cva(
           "border-transparent bg-destructive/10 text-destructive border-destructive/20",
         outline: "text-foreground border-border",
         success: "border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-        indigo: "border-indigo-500/20 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400",
+        brand: "border-brand-500/20 bg-brand-500/10 text-brand-600 dark:text-brand-400",
       },
     },
     defaultVariants: {

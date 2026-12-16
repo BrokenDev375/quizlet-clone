@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Yuban SelfLingo — Giữ bố cục, đổi nhận diện</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23186761'/%3E%3Cpath d='M8 8l8 10 8-10M16 18v8' stroke='white' fill='none' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="review.css">
+  <script src="review.js" defer></script>
+</head>
+<body>
+  <header class="review-header">
+    <div class="review-heading"><a href="index.html" class="review-brand">Y<span>↗</span></a><div><h1>Yuban <span>SelfLingo</span></h1><p>Header đa sắc, giữ bố cục · Bản sửa 4</p></div></div>
+    <span class="draft-label">Bản mẫu tương tác · Dữ liệu minh họa</span>
+  </header>
+  <main>
+    <section class="review-intro"><div><p class="eyebrow">YUBAN SELFLINGO · ĐỔI NHẬN DIỆN CÓ CHỌN LỌC</p><h2>Giữ giao diện quen thuộc.<br>Thêm sắc màu Yuban.</h2></div><p>Bố cục vẫn theo bản sửa 2. Tăng độ tươi của màu nhấn, dùng icon đa sắc và nền chuyển màu nhẹ trên các thẻ. Bản “Gốc” mô phỏng từ mã hiện tại để đối chiếu.</p></section>
+    <section class="review-controls" aria-label="Tùy chọn bản mẫu">
+      <div class="control-field"><span id="direction-label">Nhận diện trên cùng bố cục</span><div class="segments" role="group" aria-labelledby="direction-label"><button type="button" data-direction="original" aria-pressed="false">Gốc · Mô phỏng</button><button type="button" data-direction="notebook" aria-pressed="false">A · Xanh ngọc</button><button type="button" data-direction="studio" aria-pressed="true">B · San hô · Đã chọn</button></div></div>
+      <div class="control-field"><span id="screen-label">Màn hình</span><div class="segments" role="group" aria-labelledby="screen-label"><button type="button" data-screen="home" aria-pressed="true">Trang chủ</button><button type="button" data-screen="library" aria-pressed="false">Thư viện</button><button type="button" data-screen="set" aria-pressed="false">Bộ thẻ</button></div></div>
+      <div class="control-field"><span id="device-label">Thiết bị</span><div class="segments" role="group" aria-labelledby="device-label"><button type="button" data-device="desktop" aria-pressed="true">Máy tính</button><button type="button" data-device="mobile" aria-pressed="false">Điện thoại</button></div></div>
+      <div class="control-field options"><span>Chế độ xem</span><div><label><input type="checkbox" id="dark"> Nền tối</label><label><input type="checkbox" id="compare"> Gốc ↔ Mẫu đang chọn</label></div></div>
+    </section>
+    <div id="direction-note" class="direction-note" aria-live="polite"></div>
+    <section id="previews" aria-label="Giao diện mẫu"></section>
+    <footer class="review-footer"><p>Thử cả ba màn hình ở hai kích thước. Các nút trong bản mẫu chỉ sử dụng dữ liệu minh họa.</p><p>Phím Space để lật thẻ · ← → để chuyển thẻ</p></footer>
+  </main>
+</body>
+</html>

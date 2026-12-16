@@ -33,3 +33,22 @@ export function getSupabaseAnonKey(): string {
 export function createClient() {
   return createBrowserClient(getSupabaseUrl(), getSupabaseAnonKey())
 }
+
+export async function signInWithGoogle(supabase: ReturnType<typeof createClient>, redirectTo: string) {
+  const response = await fetch(`${getSupabaseUrl()}/auth/v1/settings`, {
+    headers: { apikey: getSupabaseAnonKey() },
+    cache: 'no-store',
+    signal: AbortSignal.timeout(10_000),
+  })
+  if (!response.ok) {
+    throw new Error('Không thể kiểm tra đăng nhập Google. Vui lòng thử lại hoặc dùng email và mật khẩu.')
+  }
+
+  const settings: { external?: { google?: boolean } } = await response.json()
+  if (!settings.external?.google) {
+    throw new Error('Đăng nhập Google chưa được bật. Bạn có thể dùng email và mật khẩu để tiếp tục.')
+  }
+
+  const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } })
+  if (error) throw error
+}

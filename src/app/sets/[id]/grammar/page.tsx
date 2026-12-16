@@ -255,7 +255,7 @@ export default function GrammarPage({
   if (loading) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center space-y-4">
-        <div className="size-12 rounded-full border-4 border-indigo-600 border-t-transparent animate-spin" />
+        <div className="size-12 rounded-full border-4 border-brand-600 border-t-transparent animate-spin" />
         <p className="text-muted-foreground text-sm font-medium">Đang chuẩn bị phòng Luyện ngữ pháp...</p>
       </div>
     )
@@ -286,7 +286,7 @@ export default function GrammarPage({
     return (
       <div className="container max-w-2xl mx-auto py-10 px-4 space-y-6 animate-in fade-in duration-300">
         <Card className="border-border shadow-2xl p-6 sm:p-8 text-center space-y-6 bg-gradient-to-b from-card to-muted/30">
-          <div className="inline-flex size-20 rounded-full items-center justify-center mx-auto bg-indigo-500/10 text-indigo-600 ring-8 ring-indigo-500/20 shadow-inner">
+          <div className="inline-flex size-20 rounded-full items-center justify-center mx-auto bg-brand-500/10 text-brand-600 ring-8 ring-brand-500/20 shadow-inner">
             <Trophy className="size-10" />
           </div>
 
@@ -296,7 +296,7 @@ export default function GrammarPage({
             </h1>
             <p className="text-muted-foreground text-sm sm:text-base">
               Điểm chính xác:{' '}
-              <span className="text-2xl font-black text-indigo-600 dark:text-indigo-400">
+              <span className="text-2xl font-black text-brand-600 dark:text-brand-400">
                 {accuracyPercent}%
               </span>
             </p>
@@ -311,7 +311,7 @@ export default function GrammarPage({
               <Button
                 size="lg"
                 onClick={handleNextBatch}
-                className="gap-2 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold shadow-lg shadow-purple-500/25"
+                className="gap-2 bg-gradient-to-r from-purple-600 to-brand-600 text-white font-bold shadow-lg shadow-purple-500/25"
               >
                 Tiếp tục Phần {currentBatchIndex + 2} (Từ {(currentBatchIndex + 1) * BATCH_SIZE + 1} - {Math.min((currentBatchIndex + 2) * BATCH_SIZE, allCards.length)}) <ArrowRight className="size-4" />
               </Button>
@@ -365,7 +365,7 @@ export default function GrammarPage({
             size="sm"
             onClick={handleGenerateAI}
             disabled={isGeneratingAI}
-            className="text-xs gap-1.5 bg-gradient-to-r from-purple-600 via-indigo-600 to-pink-600 text-white font-bold shadow-md shadow-purple-500/20 hover:scale-105 transition-all"
+            className="text-xs gap-1.5 bg-gradient-to-r from-purple-600 via-brand-600 to-pink-600 text-white font-bold shadow-md shadow-purple-500/20 hover:scale-105 transition-all"
           >
             {isGeneratingAI ? (
               <>
@@ -379,7 +379,7 @@ export default function GrammarPage({
             )}
           </Button>
 
-          <Badge variant="outline" className="font-mono text-xs border-indigo-500/30 text-indigo-600 dark:text-indigo-400">
+          <Badge variant="outline" className="font-mono text-xs border-brand-500/30 text-brand-600 dark:text-brand-400">
             {currentIndex + 1} / {exercises.length} câu
           </Badge>
 
@@ -413,7 +413,7 @@ export default function GrammarPage({
                   onClick={() => handleSelectBatch(idx)}
                   className={`py-1 px-2.5 rounded-lg font-semibold transition ${
                     isActive
-                      ? 'bg-indigo-600 text-white shadow-xs'
+                      ? 'bg-brand-600 text-white shadow-xs'
                       : 'bg-card text-muted-foreground hover:text-foreground border border-border/60'
                   }`}
                 >
@@ -468,7 +468,7 @@ export default function GrammarPage({
 
           <CardContent className="p-6 sm:p-8 space-y-6 flex flex-col items-center">
             {/* Selected Tokens Drop Arena */}
-            <div className="w-full min-h-[90px] p-4 rounded-2xl border-2 border-dashed border-indigo-500/40 bg-indigo-500/5 flex flex-wrap items-center justify-center gap-2 transition-all">
+            <div className="w-full min-h-[90px] p-4 rounded-2xl border-2 border-dashed border-brand-500/40 bg-brand-500/5 flex flex-wrap items-center justify-center gap-2 transition-all">
               {selectedTokens.length === 0 ? (
                 <p className="text-xs text-muted-foreground italic select-none">
                   Chạm vào các từ bên dưới để ghép thành câu hoàn chỉnh...
@@ -480,7 +480,7 @@ export default function GrammarPage({
                     type="button"
                     onClick={() => handleRemoveWordToken(idx)}
                     disabled={isAnswered}
-                    className="py-2 px-3.5 rounded-xl bg-indigo-600 text-white font-bold text-base sm:text-lg shadow-md hover:bg-rose-600 transition-all cursor-pointer animate-in zoom-in-95"
+                    className="py-2 px-3.5 rounded-xl bg-brand-600 text-white font-bold text-base sm:text-lg shadow-md hover:bg-rose-600 transition-all cursor-pointer animate-in zoom-in-95"
                     title="Chạm để bỏ từ này"
                   >
                     {word}
@@ -497,7 +497,7 @@ export default function GrammarPage({
                   <button
                     type="button"
                     onClick={handleResetTokens}
-                    className="text-indigo-600 hover:underline flex items-center gap-1"
+                    className="text-brand-600 hover:underline flex items-center gap-1"
                   >
                     <RotateCcw className="size-3" /> Xếp lại từ đầu
                   </button>
@@ -511,7 +511,7 @@ export default function GrammarPage({
                     type="button"
                     onClick={() => handleSelectWordToken(token)}
                     disabled={isAnswered}
-                    className="py-2 px-4 rounded-xl bg-card border-2 border-border/80 hover:border-indigo-500 hover:bg-indigo-500/10 font-bold text-base sm:text-lg shadow-xs hover:scale-105 transition-all active:scale-95 cursor-pointer"
+                    className="py-2 px-4 rounded-xl bg-card border-2 border-border/80 hover:border-brand-500 hover:bg-brand-500/10 font-bold text-base sm:text-lg shadow-xs hover:scale-105 transition-all active:scale-95 cursor-pointer"
                   >
                     {token.word}
                   </button>
@@ -563,7 +563,7 @@ export default function GrammarPage({
                   type="button"
                   onClick={handleCheckAnswer}
                   disabled={selectedTokens.length === 0}
-                  className="w-full h-12 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-bold text-base shadow-lg shadow-indigo-500/25 hover:scale-[1.02] transition-all"
+                  className="w-full h-12 rounded-2xl yuban-action text-white font-bold text-base shadow-lg shadow-brand-500/25 hover:scale-[1.02] transition-all"
                 >
                   Kiểm tra câu
                 </Button>
@@ -571,7 +571,7 @@ export default function GrammarPage({
                 <Button
                   type="button"
                   onClick={handleNextQuestion}
-                  className="w-full h-12 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-base shadow-lg shadow-indigo-500/25 hover:scale-[1.02] transition-all gap-2"
+                  className="w-full h-12 rounded-2xl bg-gradient-to-r from-brand-600 to-purple-600 text-white font-bold text-base shadow-lg shadow-brand-500/25 hover:scale-[1.02] transition-all gap-2"
                 >
                   {currentIndex < exercises.length - 1 ? (
                     <>

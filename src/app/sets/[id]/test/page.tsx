@@ -116,7 +116,7 @@ export default function TestModePage({
   if (loading) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center space-y-4">
-        <div className="size-12 rounded-full border-4 border-indigo-600 border-t-transparent animate-spin" />
+        <div className="size-12 rounded-full border-4 border-brand-600 border-t-transparent animate-spin" />
         <p className="text-muted-foreground text-sm font-medium">Đang chuẩn bị đề thi...</p>
       </div>
     )
@@ -178,7 +178,7 @@ export default function TestModePage({
         <Card className="border-border/80 shadow-xl overflow-hidden bg-card backdrop-blur-sm">
           <CardHeader className="bg-muted/30 border-b border-border/60 pb-6">
             <div className="flex items-center gap-3">
-              <div className="p-3 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+              <div className="p-3 rounded-2xl bg-brand-500/10 text-brand-600 dark:text-brand-400">
                 <Settings2 className="size-6" />
               </div>
               <div>
@@ -197,7 +197,7 @@ export default function TestModePage({
                 <label className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
                   1. Số lượng câu hỏi trong đề thi
                 </label>
-                <Badge variant="outline" className="text-xs font-semibold border-indigo-500/30 text-indigo-600 dark:text-indigo-400">
+                <Badge variant="outline" className="text-xs font-semibold border-brand-500/30 text-brand-600 dark:text-brand-400">
                   Tối đa không trùng: {maxUniqueQuestions} câu
                 </Badge>
               </div>
@@ -210,7 +210,7 @@ export default function TestModePage({
                     onClick={() => setQuestionCount(item.count)}
                     className={`p-3.5 rounded-xl border text-left font-medium text-sm transition-all duration-200 flex items-center justify-between ${
                       questionCount === item.count
-                        ? 'border-indigo-600 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 ring-2 ring-indigo-500/20 font-semibold'
+                        ? 'border-brand-600 bg-brand-500/10 text-brand-600 dark:text-brand-400 ring-2 ring-brand-500/20 font-semibold'
                         : 'border-border bg-card hover:bg-muted/60'
                     }`}
                   >
@@ -278,7 +278,7 @@ export default function TestModePage({
                       onClick={() => toggleQuestionType(item.type)}
                       className={`p-4 rounded-xl border text-left transition-all duration-200 flex items-start justify-between ${
                         isEnabled
-                          ? 'border-indigo-600 bg-indigo-500/10 text-foreground ring-2 ring-indigo-500/20'
+                          ? 'border-brand-600 bg-brand-500/10 text-foreground ring-2 ring-brand-500/20'
                           : 'border-border bg-card opacity-50 hover:opacity-80'
                       }`}
                     >
@@ -289,7 +289,7 @@ export default function TestModePage({
                       <div
                         className={`size-5 rounded-md border flex items-center justify-center shrink-0 mt-0.5 ${
                           isEnabled
-                            ? 'bg-indigo-600 border-indigo-600 text-white'
+                            ? 'bg-brand-600 border-brand-600 text-white'
                             : 'border-muted-foreground/40'
                         }`}
                       >
@@ -304,7 +304,7 @@ export default function TestModePage({
             <Button
               size="lg"
               onClick={handleStartTest}
-              className="w-full h-12 text-base font-semibold bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white shadow-xl shadow-indigo-500/25 gap-2"
+              className="w-full h-12 text-base font-semibold yuban-action text-white shadow-xl shadow-brand-500/25 gap-2"
             >
               <Sparkles className="size-5" /> Bắt đầu làm bài thi ({Math.min(questionCount, maxUniqueQuestions)} câu không trùng)
             </Button>
@@ -361,7 +361,7 @@ export default function TestModePage({
             <Button
               size="lg"
               onClick={handleStartTest}
-              className="gap-2 bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-md shadow-indigo-500/20"
+              className="gap-2 yuban-action text-white shadow-md shadow-brand-500/20"
             >
               <RotateCcw className="size-4" /> Làm lại đề này
             </Button>
@@ -378,7 +378,7 @@ export default function TestModePage({
         <div className="space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-3">
             <h2 className="text-xl font-bold flex items-center gap-2">
-              <FileCheck2 className="size-5 text-indigo-600" />
+              <FileCheck2 className="size-5 text-brand-600" />
               Chi tiết câu trả lời
             </h2>
 
@@ -476,7 +476,7 @@ export default function TestModePage({
 
                     <div>
                       <span className="text-xs text-muted-foreground block">Đáp án chính xác:</span>
-                      <span className="font-bold text-indigo-600 dark:text-indigo-400">
+                      <span className="font-bold text-brand-600 dark:text-brand-400">
                         {q.type === 'true_false'
                           ? q.targetAnswer === 'true'
                             ? 'Đúng'
@@ -521,7 +521,7 @@ export default function TestModePage({
           <Button
             size="sm"
             onClick={handleSubmitTest}
-            className="h-8 text-xs font-semibold bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-md shadow-indigo-500/20"
+            className="h-8 text-xs font-semibold yuban-action text-white shadow-md shadow-brand-500/20"
           >
             Nộp bài thi
           </Button>
@@ -530,7 +530,7 @@ export default function TestModePage({
         <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
           <div
             style={{ width: `${progressPercent}%` }}
-            className="h-full bg-gradient-to-r from-indigo-500 to-blue-500 transition-all duration-300 rounded-full"
+            className="h-full bg-gradient-to-r from-brand-500 to-blue-500 transition-all duration-300 rounded-full"
           />
         </div>
       </div>
@@ -549,7 +549,7 @@ export default function TestModePage({
               {/* Question Header */}
               <div className="px-6 py-3 bg-muted/40 border-b border-border/60 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="size-6 rounded-lg bg-indigo-600 text-white font-bold text-xs flex items-center justify-center">
+                  <span className="size-6 rounded-lg bg-brand-600 text-white font-bold text-xs flex items-center justify-center">
                     {idx + 1}
                   </span>
                   <Badge variant="outline" className="text-xs font-semibold">
@@ -602,7 +602,7 @@ export default function TestModePage({
                           onClick={() => handleSelectAnswer(q.id, opt)}
                           className={`p-3.5 rounded-xl border text-left font-medium text-sm transition-all duration-200 flex items-start gap-2.5 ${
                             isSelected
-                              ? 'border-indigo-600 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-semibold ring-2 ring-indigo-500/20'
+                              ? 'border-brand-600 bg-brand-500/10 text-brand-600 dark:text-brand-400 font-semibold ring-2 ring-brand-500/20'
                               : 'border-border bg-card hover:bg-muted/60'
                           }`}
                         >
@@ -631,7 +631,7 @@ export default function TestModePage({
                           onClick={() => handleSelectAnswer(q.id, btn.val)}
                           className={`h-12 rounded-xl border font-bold text-sm transition-all duration-200 ${
                             isSelected
-                              ? 'border-indigo-600 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 ring-2 ring-indigo-500/20'
+                              ? 'border-brand-600 bg-brand-500/10 text-brand-600 dark:text-brand-400 ring-2 ring-brand-500/20'
                               : 'border-border bg-card hover:bg-muted/60'
                           }`}
                         >
@@ -650,7 +650,7 @@ export default function TestModePage({
                       placeholder="Gõ câu trả lời chính xác..."
                       value={userAns}
                       onChange={(e) => handleSelectAnswer(q.id, e.target.value)}
-                      className="h-12 text-base px-4 rounded-xl border-border focus-visible:ring-indigo-500 font-medium"
+                      className="h-12 text-base px-4 rounded-xl border-border focus-visible:ring-brand-500 font-medium"
                     />
                   </div>
                 )}
@@ -658,7 +658,7 @@ export default function TestModePage({
                 {/* 4. Điền từ vào chỗ trống trong câu (Inline Sentence Cloze) */}
                 {q.type === 'cloze_fill_blank' && (
                   <div className="space-y-4 pt-1">
-                    <div className="p-5 rounded-2xl bg-gradient-to-r from-indigo-500/10 via-card to-blue-500/10 border-2 border-indigo-500/30 text-base sm:text-lg font-medium leading-loose">
+                    <div className="p-5 rounded-2xl bg-gradient-to-r from-brand-500/10 via-card to-blue-500/10 border-2 border-brand-500/30 text-base sm:text-lg font-medium leading-loose">
                       <span className="text-foreground">{q.clozePrefix}</span>
                       <span className="inline-block mx-2 align-baseline">
                         <input
@@ -666,7 +666,7 @@ export default function TestModePage({
                           placeholder="[ ______ ]"
                           value={userAns}
                           onChange={(e) => handleSelectAnswer(q.id, e.target.value)}
-                          className="w-44 sm:w-52 h-10 text-center font-bold text-base bg-background text-indigo-600 dark:text-indigo-400 border-2 border-indigo-500 shadow-md rounded-xl outline-none focus:ring-4 focus:ring-indigo-500/30 transition-all placeholder:text-muted-foreground/50"
+                          className="w-44 sm:w-52 h-10 text-center font-bold text-base bg-background text-brand-600 dark:text-brand-400 border-2 border-brand-500 shadow-md rounded-xl outline-none focus:ring-4 focus:ring-brand-500/30 transition-all placeholder:text-muted-foreground/50"
                         />
                       </span>
                       <span className="text-foreground">{q.clozeSuffix}</span>
@@ -689,7 +689,7 @@ export default function TestModePage({
         <Button
           size="lg"
           onClick={handleSubmitTest}
-          className="w-full h-14 text-base font-bold bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-500 hover:from-indigo-700 hover:to-blue-700 text-white shadow-2xl shadow-indigo-500/40 rounded-2xl gap-2"
+          className="w-full h-14 text-base font-bold bg-gradient-to-r from-brand-600 via-blue-600 to-cyan-500 hover:from-brand-700 hover:to-blue-700 text-white shadow-2xl shadow-brand-500/40 rounded-2xl gap-2"
         >
           <CheckCircle2 className="size-5" /> Nộp bài và xem điểm ({answeredCount}/{questions.length} câu đã làm)
         </Button>

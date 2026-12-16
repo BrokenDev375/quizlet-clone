@@ -2,6 +2,7 @@
 
 import type { User as AuthUser } from '@supabase/supabase-js'
 
+import type { CSSProperties } from 'react'
 import { useEffect, useEffectEvent, useState, use } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -9,6 +10,7 @@ import { createClient } from '@/lib/supabase/client'
 import { FlashcardSet, Card as CardType, SetStudySession } from '@/types/database.types'
 import { getSetDetail, request } from '@/lib/api'
 import { getStudySession, saveStudySession, clearStudySession } from '@/lib/quiz/study-session'
+import { canUseStudyShortcut } from '@/lib/quiz/keyboard-shortcuts'
 import AddToFolderModal from '@/components/folders/AddToFolderModal'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -115,6 +117,7 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
   }
 
   const onKeyDown = useEffectEvent((e: KeyboardEvent) => {
+      if (!canUseStudyShortcut(e)) return
       if (e.code === 'Space') {
         e.preventDefault()
         setIsFlipped((prev) => !prev)
@@ -134,7 +137,7 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
   if (loading) {
     return (
       <div className="max-w-5xl mx-auto px-4 py-16 text-center">
-        <div className="inline-block size-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+        <div className="inline-block size-8 border-4 border-brand-600 border-t-transparent rounded-full animate-spin" />
         <p className="mt-4 text-sm text-muted-foreground">Đang tải học phần...</p>
       </div>
     )
@@ -189,7 +192,7 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
               variant="outline"
               size="sm"
               onClick={() => setFolderModalOpen(true)}
-              className="gap-1.5 border-indigo-500/30 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/10"
+              className="gap-1.5 border-brand-500/30 text-brand-600 dark:text-brand-400 hover:bg-brand-500/10"
             >
               <FolderPlus className="size-4" /> Lưu vào thư mục
             </Button>
@@ -211,15 +214,15 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
 
       {/* Resume Learning Hero Banner */}
       {savedSession && savedSession.last_card_index > 0 && (
-        <div className="p-4 rounded-2xl bg-gradient-to-r from-indigo-500/15 via-purple-500/15 to-pink-500/15 border border-indigo-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-md animate-in fade-in">
+        <div className="p-4 rounded-2xl yuban-resume border border-brand-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-md animate-in fade-in">
           <div className="flex items-center gap-3">
-            <div className="size-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-md">
+            <div className="size-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0 shadow-md">
               <Sparkles className="size-5" />
             </div>
             <div>
               <p className="text-sm font-bold text-foreground flex items-center gap-2">
                 <span>Tiếp tục tiến độ học trước đó</span>
-                <Badge variant="outline" className="text-[10px] uppercase font-bold border-indigo-500/40 text-indigo-600 dark:text-indigo-400">
+                <Badge variant="outline" className="text-[10px] uppercase font-bold border-brand-500/40 text-brand-600 dark:text-brand-400">
                   {savedSession.last_mode}
                 </Badge>
               </p>
@@ -241,7 +244,7 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
                   router.push(`/sets/${setId}/${savedSession.last_mode}`)
                 }
               }}
-              className="gap-1.5 text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-md shadow-indigo-500/25"
+              className="gap-1.5 text-xs bg-brand-600 hover:bg-brand-700 text-white font-bold shadow-md shadow-brand-500/25"
             >
               <Play className="size-3.5 fill-current" /> Tiếp tục ngay
             </Button>
@@ -271,8 +274,8 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-3">
         {/* 1. Speaking */}
         <Link href={`/sets/${setId}/speak`} className="group">
-          <div className="p-3.5 rounded-2xl border border-border/80 bg-card hover:border-rose-500/50 hover:bg-rose-50/20 dark:hover:bg-rose-950/20 flex items-center gap-3 transition shadow-xs">
-            <div className="size-10 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center shrink-0 group-hover:bg-rose-600 group-hover:text-white transition">
+          <div style={{ '--mode-color': '#be123c' } as CSSProperties} className="yuban-mode-tile p-3.5 rounded-2xl border border-border/80 bg-card hover:border-rose-500/50 hover:bg-rose-50/20 dark:hover:bg-rose-950/20 flex items-center gap-3 transition shadow-xs">
+            <div className="yuban-mode-icon size-10 rounded-xl flex items-center justify-center shrink-0 transition">
               <Mic className="size-5" />
             </div>
             <div className="min-w-0">
@@ -284,8 +287,8 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
 
         {/* 2. Hội thoại */}
         <Link href={`/sets/${setId}/dialogue`} className="group">
-          <div className="p-3.5 rounded-2xl border border-border/80 bg-card hover:border-purple-500/50 hover:bg-purple-50/20 dark:hover:bg-purple-950/20 flex items-center gap-3 transition shadow-xs">
-            <div className="size-10 rounded-xl bg-purple-500/10 text-purple-600 flex items-center justify-center shrink-0 group-hover:bg-purple-600 group-hover:text-white transition">
+          <div style={{ '--mode-color': '#7e22ce' } as CSSProperties} className="yuban-mode-tile p-3.5 rounded-2xl border border-border/80 bg-card hover:border-purple-500/50 hover:bg-purple-50/20 dark:hover:bg-purple-950/20 flex items-center gap-3 transition shadow-xs">
+            <div className="yuban-mode-icon size-10 rounded-xl flex items-center justify-center shrink-0 transition">
               <MessageSquare className="size-5" />
             </div>
             <div className="min-w-0">
@@ -297,8 +300,8 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
 
         {/* 3. Ngữ pháp */}
         <Link href={`/sets/${setId}/grammar`} className="group">
-          <div className="p-3.5 rounded-2xl border border-border/80 bg-card hover:border-indigo-500/50 hover:bg-indigo-50/20 dark:hover:bg-indigo-950/20 flex items-center gap-3 transition shadow-xs">
-            <div className="size-10 rounded-xl bg-indigo-500/10 text-indigo-600 flex items-center justify-center shrink-0 group-hover:bg-indigo-600 group-hover:text-white transition">
+          <div style={{ '--mode-color': '#4338ca' } as CSSProperties} className="yuban-mode-tile p-3.5 rounded-2xl border border-border/80 bg-card hover:border-brand-500/50 hover:bg-brand-50/20 dark:hover:bg-brand-950/20 flex items-center gap-3 transition shadow-xs">
+            <div className="yuban-mode-icon size-10 rounded-xl flex items-center justify-center shrink-0 transition">
               <BookMarked className="size-5" />
             </div>
             <div className="min-w-0">
@@ -310,8 +313,8 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
 
         {/* 4. Đọc hiểu */}
         <Link href={`/sets/${setId}/reading`} className="group">
-          <div className="p-3.5 rounded-2xl border border-border/80 bg-card hover:border-teal-500/50 hover:bg-teal-50/20 dark:hover:bg-teal-950/20 flex items-center gap-3 transition shadow-xs">
-            <div className="size-10 rounded-xl bg-teal-500/10 text-teal-600 flex items-center justify-center shrink-0 group-hover:bg-teal-600 group-hover:text-white transition">
+          <div style={{ '--mode-color': '#0f766e' } as CSSProperties} className="yuban-mode-tile p-3.5 rounded-2xl border border-border/80 bg-card hover:border-teal-500/50 hover:bg-teal-50/20 dark:hover:bg-teal-950/20 flex items-center gap-3 transition shadow-xs">
+            <div className="yuban-mode-icon size-10 rounded-xl flex items-center justify-center shrink-0 transition">
               <BookOpenText className="size-5" />
             </div>
             <div className="min-w-0">
@@ -323,8 +326,8 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
 
         {/* 5. Chế độ Học */}
         <Link href={`/sets/${setId}/learn`} className="group">
-          <div className="p-3.5 rounded-xl border border-border/80 bg-card hover:border-blue-500/50 hover:bg-blue-50/20 dark:hover:bg-blue-950/20 flex items-center gap-3 transition shadow-xs">
-            <div className="size-10 rounded-xl bg-blue-500/10 text-blue-600 flex items-center justify-center shrink-0 group-hover:bg-blue-600 group-hover:text-white transition">
+          <div style={{ '--mode-color': '#1d4ed8' } as CSSProperties} className="yuban-mode-tile p-3.5 rounded-xl border border-border/80 bg-card hover:border-blue-500/50 hover:bg-blue-50/20 dark:hover:bg-blue-950/20 flex items-center gap-3 transition shadow-xs">
+            <div className="yuban-mode-icon size-10 rounded-xl flex items-center justify-center shrink-0 transition">
               <Brain className="size-5" />
             </div>
             <div className="min-w-0">
@@ -336,8 +339,8 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
 
         {/* 6. Kiểm tra */}
         <Link href={`/sets/${setId}/test`} className="group">
-          <div className="p-3.5 rounded-2xl border border-border/80 bg-card hover:border-emerald-500/50 hover:bg-emerald-50/20 dark:hover:bg-emerald-950/20 flex items-center gap-3 transition shadow-xs">
-            <div className="size-10 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition">
+          <div style={{ '--mode-color': '#047857' } as CSSProperties} className="yuban-mode-tile p-3.5 rounded-2xl border border-border/80 bg-card hover:border-emerald-500/50 hover:bg-emerald-50/20 dark:hover:bg-emerald-950/20 flex items-center gap-3 transition shadow-xs">
+            <div className="yuban-mode-icon size-10 rounded-xl flex items-center justify-center shrink-0 transition">
               <FileCheck2 className="size-5" />
             </div>
             <div className="min-w-0">
@@ -349,8 +352,8 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
 
         {/* 7. Nghe Chép */}
         <Link href={`/sets/${setId}/dictation`} className="group">
-          <div className="p-3.5 rounded-2xl border border-border/80 bg-card hover:border-cyan-500/50 hover:bg-cyan-50/20 dark:hover:bg-cyan-950/20 flex items-center gap-3 transition shadow-xs">
-            <div className="size-10 rounded-xl bg-cyan-500/10 text-cyan-600 flex items-center justify-center shrink-0 group-hover:bg-cyan-600 group-hover:text-white transition">
+          <div style={{ '--mode-color': '#0e7490' } as CSSProperties} className="yuban-mode-tile p-3.5 rounded-2xl border border-border/80 bg-card hover:border-cyan-500/50 hover:bg-cyan-50/20 dark:hover:bg-cyan-950/20 flex items-center gap-3 transition shadow-xs">
+            <div className="yuban-mode-icon size-10 rounded-xl flex items-center justify-center shrink-0 transition">
               <Headphones className="size-5" />
             </div>
             <div className="min-w-0">
@@ -362,8 +365,8 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
 
         {/* 8. Ghép thẻ */}
         <Link href={`/sets/${setId}/match`} className="group">
-          <div className="p-3.5 rounded-2xl border border-border/80 bg-card hover:border-orange-500/50 hover:bg-orange-50/20 dark:hover:bg-orange-950/20 flex items-center gap-3 transition shadow-xs">
-            <div className="size-10 rounded-xl bg-orange-500/10 text-orange-600 flex items-center justify-center shrink-0 group-hover:bg-orange-600 group-hover:text-white transition">
+          <div style={{ '--mode-color': '#c2410c' } as CSSProperties} className="yuban-mode-tile p-3.5 rounded-2xl border border-border/80 bg-card hover:border-orange-500/50 hover:bg-orange-50/20 dark:hover:bg-orange-950/20 flex items-center gap-3 transition shadow-xs">
+            <div className="yuban-mode-icon size-10 rounded-xl flex items-center justify-center shrink-0 transition">
               <Gamepad2 className="size-5" />
             </div>
             <div className="min-w-0">
@@ -375,8 +378,8 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
 
         {/* 9. Dịch câu AI */}
         <Link href={`/sets/${setId}/translate`} className="group">
-          <div className="p-3.5 rounded-2xl border border-border/80 bg-card hover:border-amber-500/50 hover:bg-amber-50/20 dark:hover:bg-amber-950/20 flex items-center gap-3 transition shadow-xs">
-            <div className="size-10 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center shrink-0 group-hover:bg-amber-600 group-hover:text-white transition">
+          <div style={{ '--mode-color': '#b45309' } as CSSProperties} className="yuban-mode-tile p-3.5 rounded-2xl border border-border/80 bg-card hover:border-amber-500/50 hover:bg-amber-50/20 dark:hover:bg-amber-950/20 flex items-center gap-3 transition shadow-xs">
+            <div className="yuban-mode-icon size-10 rounded-xl flex items-center justify-center shrink-0 transition">
               <Languages className="size-5" />
             </div>
             <div className="min-w-0">
@@ -393,7 +396,7 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
           <div className="perspective-1000 w-full min-h-[340px] sm:min-h-[380px]">
             <div
               onClick={() => setIsFlipped(!isFlipped)}
-              className={`relative w-full h-[340px] sm:h-[380px] rounded-2xl cursor-pointer transition-transform duration-500 transform-style-3d shadow-xl shadow-indigo-500/5 select-none ${
+              className={`relative w-full h-[340px] sm:h-[380px] rounded-2xl cursor-pointer transition-transform duration-500 transform-style-3d shadow-xl shadow-brand-500/5 select-none ${
                 isFlipped ? 'rotate-y-180' : ''
               }`}
               style={{
@@ -422,7 +425,7 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
                     {currentCard.term}
                   </p>
                   {currentCard.phonetic && (
-                    <span className="text-sm sm:text-base font-mono text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 px-3 py-0.5 rounded-full border border-indigo-500/20">
+                    <span className="text-sm sm:text-base font-mono text-brand-600 dark:text-brand-400 bg-brand-500/10 px-3 py-0.5 rounded-full border border-brand-500/20">
                       {currentCard.phonetic}
                     </span>
                   )}
@@ -435,17 +438,17 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
 
               {/* BACK (Definition) */}
               <div
-                className="absolute inset-0 w-full h-full rounded-2xl border-2 border-indigo-500/40 bg-gradient-to-b from-indigo-500/5 to-card p-8 flex flex-col justify-between backface-hidden"
+                className="absolute inset-0 w-full h-full rounded-2xl border-2 border-brand-500/40 bg-gradient-to-b from-brand-500/5 to-card p-8 flex flex-col justify-between backface-hidden"
                 style={{
                   backfaceVisibility: 'hidden',
                   transform: 'rotateY(180deg)',
                 }}
               >
-                <div className="flex items-center justify-between text-xs text-indigo-600 dark:text-indigo-400">
+                <div className="flex items-center justify-between text-xs text-brand-600 dark:text-brand-400">
                   <span className="font-semibold uppercase tracking-wider">Định nghĩa</span>
                   <button
                     onClick={(e) => handleSpeak(currentCard.definition, e)}
-                    className="p-2 rounded-full hover:bg-indigo-100 dark:hover:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 transition"
+                    className="p-2 rounded-full hover:bg-brand-100 dark:hover:bg-brand-950/60 text-brand-600 dark:text-brand-400 transition"
                     title="Phát âm"
                   >
                     <Volume2 className="size-5" />
@@ -477,7 +480,7 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
                 variant="outline"
                 size="sm"
                 onClick={handleShuffle}
-                className={isShuffled ? 'border-indigo-500 text-indigo-600' : ''}
+                className={isShuffled ? 'border-brand-500 text-brand-600' : ''}
                 title="Trộn thẻ ngẫu nhiên"
               >
                 <Shuffle className="size-4" />
@@ -527,7 +530,7 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
 
           {/* Progress Bar */}
           <div className="pt-2">
-            <Progress value={progressPercent} indicatorClassName="bg-indigo-600" />
+            <Progress value={progressPercent} indicatorClassName="bg-brand-600" />
           </div>
         </div>
       ) : (
@@ -538,7 +541,7 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
 
       {/* Creator Info */}
       <div className="flex items-center gap-3 p-4 rounded-xl bg-card border border-border/80">
-        <div className="size-10 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 font-bold flex items-center justify-center">
+        <div className="size-10 rounded-full bg-brand-100 text-brand-700 dark:bg-brand-950 dark:text-brand-300 font-bold flex items-center justify-center">
           {set.profiles?.username?.[0]?.toUpperCase() || 'U'}
         </div>
         <div>
@@ -557,7 +560,7 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
           </h2>
           {isOwner && (
             <Link href={`/sets/${setId}/edit`}>
-              <Button variant="outline" size="sm" className="gap-1.5 text-xs text-indigo-600 dark:text-indigo-400 border-indigo-500/30 hover:bg-indigo-500/10">
+              <Button variant="outline" size="sm" className="gap-1.5 text-xs text-brand-600 dark:text-brand-400 border-brand-500/30 hover:bg-brand-500/10">
                 <Edit3 className="size-3.5" /> Chỉnh sửa thẻ
               </Button>
             </Link>
@@ -568,7 +571,7 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
           {cards.map((card, idx) => (
             <div
               key={card.id}
-              className="p-4 sm:p-5 rounded-xl border border-border/80 bg-card/60 hover:border-indigo-500/30 transition flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+              className="p-4 sm:p-5 rounded-xl border border-border/80 bg-card/60 hover:border-brand-500/30 transition flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
             >
               <div className="flex items-start gap-4 flex-1">
                 <span className="text-xs font-bold text-muted-foreground/60 w-5 pt-0.5">
@@ -578,7 +581,7 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
                   <div>
                     <p className="font-semibold text-foreground">{card.term}</p>
                     {card.phonetic && (
-                      <p className="text-xs font-mono text-indigo-600 dark:text-indigo-400 mt-0.5">
+                      <p className="text-xs font-mono text-brand-600 dark:text-brand-400 mt-0.5">
                         {card.phonetic}
                       </p>
                     )}

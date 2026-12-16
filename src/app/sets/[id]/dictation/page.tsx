@@ -131,7 +131,7 @@ export default function DictationModePage({
   if (loading) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center space-y-4">
-        <div className="size-12 rounded-full border-4 border-indigo-600 border-t-transparent animate-spin" />
+        <div className="size-12 rounded-full border-4 border-brand-600 border-t-transparent animate-spin" />
         <p className="text-muted-foreground text-sm font-medium">Đang chuẩn bị phòng Nghe Chép...</p>
       </div>
     )
@@ -163,7 +163,7 @@ export default function DictationModePage({
     return (
       <div className="container max-w-2xl mx-auto py-10 px-4 space-y-6 animate-in fade-in duration-300">
         <Card className="border-border shadow-2xl p-6 sm:p-8 text-center space-y-6 bg-gradient-to-b from-card to-muted/30">
-          <div className="inline-flex size-20 rounded-full items-center justify-center mx-auto bg-indigo-500/10 text-indigo-600 ring-8 ring-indigo-500/20 shadow-inner">
+          <div className="inline-flex size-20 rounded-full items-center justify-center mx-auto bg-brand-500/10 text-brand-600 ring-8 ring-brand-500/20 shadow-inner">
             <Trophy className="size-10" />
           </div>
 
@@ -173,7 +173,7 @@ export default function DictationModePage({
             </h1>
             <p className="text-muted-foreground text-sm sm:text-base">
               Độ chính xác chính tả:{' '}
-              <span className="text-2xl font-black text-indigo-600 dark:text-indigo-400">
+              <span className="text-2xl font-black text-brand-600 dark:text-brand-400">
                 {accuracyPercent}%
               </span>
             </p>
@@ -187,7 +187,7 @@ export default function DictationModePage({
             <Button
               size="lg"
               onClick={handleRestart}
-              className="gap-2 bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-semibold shadow-lg shadow-indigo-500/25"
+              className="gap-2 yuban-action text-white font-semibold shadow-lg shadow-brand-500/25"
             >
               <RotateCcw className="size-4" /> Luyện nghe chép lại
             </Button>
@@ -226,7 +226,7 @@ export default function DictationModePage({
         </Link>
 
         <div className="flex items-center gap-2">
-          <Badge variant="outline" className="font-mono text-xs border-indigo-500/30 text-indigo-600 dark:text-indigo-400">
+          <Badge variant="outline" className="font-mono text-xs border-brand-500/30 text-brand-600 dark:text-brand-400">
             {currentIndex + 1} / {cards.length}
           </Badge>
           <span className="text-xs font-bold text-muted-foreground hidden sm:inline">
@@ -255,7 +255,7 @@ export default function DictationModePage({
             <button
               type="button"
               onClick={() => handlePlayAudio(currentCard.term)}
-              className="group relative size-28 sm:size-32 rounded-full bg-gradient-to-tr from-indigo-600 via-blue-600 to-cyan-500 text-white flex items-center justify-center shadow-2xl shadow-indigo-500/40 hover:scale-105 transition-all duration-300 ring-8 ring-indigo-500/20"
+              className="group relative size-28 sm:size-32 rounded-full bg-gradient-to-tr from-brand-600 via-blue-600 to-cyan-500 text-white flex items-center justify-center shadow-2xl shadow-brand-500/40 hover:scale-105 transition-all duration-300 ring-8 ring-brand-500/20"
               title="Bấm để nghe lại phát âm"
             >
               <Volume2 className="size-12 sm:size-14 group-hover:scale-110 transition-transform" />
@@ -269,7 +269,7 @@ export default function DictationModePage({
                 onClick={() => handlePlayAudio(currentCard.term)}
                 className="gap-1.5 text-xs font-semibold rounded-xl hover:bg-muted"
               >
-                <Volume2 className="size-3.5 text-indigo-600" /> Nghe lại từ vựng
+                <Volume2 className="size-3.5 text-brand-600" /> Nghe lại từ vựng
               </Button>
 
               {currentCard.example_sentence && (
@@ -291,7 +291,7 @@ export default function DictationModePage({
             <button
               type="button"
               onClick={() => setShowHint(!showHint)}
-              className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline flex items-center justify-center gap-1 mx-auto font-medium"
+              className="text-xs text-brand-600 dark:text-brand-400 hover:underline flex items-center justify-center gap-1 mx-auto font-medium"
             >
               {showHint ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
               {showHint ? 'Ẩn gợi ý nghĩa' : 'Xem gợi ý nghĩa tiếng Việt'}
@@ -315,7 +315,7 @@ export default function DictationModePage({
                 value={userInput}
                 onChange={(e) => setUserInput(e.target.value)}
                 disabled={isAnswered && isCorrect}
-                className="h-14 text-center text-lg sm:text-xl font-bold rounded-2xl border-2 focus-visible:ring-indigo-500 shadow-inner bg-background"
+                className="h-14 text-center text-lg sm:text-xl font-bold rounded-2xl border-2 focus-visible:ring-brand-500 shadow-inner bg-background"
                 autoComplete="off"
               />
             </div>
@@ -325,7 +325,7 @@ export default function DictationModePage({
                 <Button
                   type="submit"
                   disabled={!userInput.trim()}
-                  className="w-full h-12 text-base font-semibold bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-lg shadow-indigo-500/25 rounded-xl"
+                  className="w-full h-12 text-base font-semibold yuban-action text-white shadow-lg shadow-brand-500/25 rounded-xl"
                 >
                   Kiểm tra đáp án
                 </Button>
@@ -378,7 +378,7 @@ export default function DictationModePage({
                 <div className="pt-2 border-t border-border/40 text-xs space-y-1 text-foreground">
                   <div>
                     <span className="text-muted-foreground">Đáp án đúng:</span>{' '}
-                    <span className="font-bold text-indigo-600 dark:text-indigo-400 text-sm">
+                    <span className="font-bold text-brand-600 dark:text-brand-400 text-sm">
                       {currentCard.term}
                     </span>
                     {currentCard.phonetic && (

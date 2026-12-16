@@ -5,11 +5,13 @@ import { getErrorMessage } from '@/lib/utils'
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
+import { createClient, signInWithGoogle } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
-import { Sparkles, Mail, Lock, AlertCircle, ArrowRight, Loader2, Eye, EyeOff } from 'lucide-react'
+import { BrandMark } from '@/components/BrandLogo'
+import { BRAND } from '@/lib/brand'
+import { Mail, Lock, AlertCircle, ArrowRight, Loader2, Eye, EyeOff } from 'lucide-react'
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
@@ -86,18 +88,10 @@ export default function LoginPage() {
     setLoading(true)
     setErrorMsg(null)
     try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo: `${window.location.origin}/auth/callback`,
-        },
-      })
-      if (error) {
-        setErrorMsg(error.message)
-        setLoading(false)
-      }
+      await signInWithGoogle(supabase, `${window.location.origin}/auth/callback`)
     } catch (err: unknown) {
       setErrorMsg('Không thể đăng nhập bằng Google: ' + getErrorMessage(err))
+    } finally {
       setLoading(false)
     }
   }
@@ -107,17 +101,15 @@ export default function LoginPage() {
       <div className="w-full max-w-md space-y-6">
         {/* Header Icon */}
         <div className="text-center space-y-2">
-          <div className="inline-flex size-12 rounded-2xl bg-gradient-to-tr from-indigo-600 via-blue-500 to-cyan-400 items-center justify-center text-white shadow-lg shadow-indigo-500/25">
-            <Sparkles className="size-6" />
-          </div>
+          <BrandMark className="inline-flex size-12" />
           <h1 className="text-2xl font-bold tracking-tight">Chào mừng bạn trở lại!</h1>
           <p className="text-sm text-muted-foreground">Đăng nhập để tiếp tục hành trình học tập của bạn</p>
         </div>
 
-        <Card className="border-border/80 shadow-xl shadow-indigo-500/5 bg-card/60 backdrop-blur-sm">
+        <Card className="border-border/80 shadow-xl shadow-brand-500/5 bg-card/60 backdrop-blur-sm">
           <CardHeader className="space-y-1 pb-4">
             <CardTitle className="text-xl">Đăng nhập</CardTitle>
-            <CardDescription>Nhập thông tin tài khoản Quizlet của bạn</CardDescription>
+            <CardDescription>Nhập thông tin tài khoản {BRAND.shortName} của bạn</CardDescription>
           </CardHeader>
 
           <CardContent className="space-y-4">
@@ -216,7 +208,7 @@ export default function LoginPage() {
               <Button
                 type="submit"
                 disabled={loading}
-                className="w-full h-10 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-medium shadow-md shadow-indigo-500/20"
+                className="w-full h-10 yuban-action text-white font-medium shadow-md shadow-brand-500/20"
               >
                 {loading ? (
                   <Loader2 className="size-4 animate-spin" />
@@ -232,7 +224,7 @@ export default function LoginPage() {
           <CardFooter className="flex justify-center border-t border-border/40 pt-4">
             <p className="text-sm text-muted-foreground">
               Chưa có tài khoản?{' '}
-              <Link href="/signup" className="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">
+              <Link href="/signup" className="text-brand-600 dark:text-brand-400 font-semibold hover:underline">
                 Đăng ký ngay
               </Link>
             </p>

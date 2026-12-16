@@ -194,7 +194,7 @@ export default function ReadingPage({
   if (loading) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center space-y-4">
-        <div className="size-12 rounded-full border-4 border-indigo-600 border-t-transparent animate-spin" />
+        <div className="size-12 rounded-full border-4 border-brand-600 border-t-transparent animate-spin" />
         <p className="text-muted-foreground text-sm font-medium">Đang chuẩn bị phòng Đọc hiểu thông minh...</p>
       </div>
     )
@@ -251,10 +251,10 @@ export default function ReadingPage({
 
       const rtClass =
         size === 'lg'
-          ? 'text-[11px] sm:text-xs font-normal text-indigo-600 dark:text-indigo-400 select-none pb-0.5'
+          ? 'text-[11px] sm:text-xs font-normal text-brand-600 dark:text-brand-400 select-none pb-0.5'
           : size === 'sm'
-          ? 'text-[9px] sm:text-[10px] font-normal text-indigo-600 dark:text-indigo-400 select-none pb-0.5'
-          : 'text-[10px] sm:text-[11px] font-normal text-indigo-600 dark:text-indigo-400 select-none pb-0.5'
+          ? 'text-[9px] sm:text-[10px] font-normal text-brand-600 dark:text-brand-400 select-none pb-0.5'
+          : 'text-[10px] sm:text-[11px] font-normal text-brand-600 dark:text-brand-400 select-none pb-0.5'
 
       return (
         <span className={shouldShowPinyin ? 'leading-[2.6] sm:leading-[3.0] inline' : 'inline'}>
@@ -265,7 +265,7 @@ export default function ReadingPage({
                 <ruby
                   key={i}
                   className={`mx-[0.5px] select-text transition ${
-                    clickable ? 'cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400' : ''
+                    clickable ? 'cursor-pointer hover:text-brand-600 dark:hover:text-brand-400' : ''
                   }`}
                   onClick={(e) => {
                     if (clickable) {
@@ -284,7 +284,7 @@ export default function ReadingPage({
               return (
                 <span
                   key={i}
-                  className="cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition underline decoration-dotted decoration-indigo-400/40"
+                  className="cursor-pointer hover:text-brand-600 dark:hover:text-brand-400 transition underline decoration-dotted decoration-brand-400/40"
                   onClick={(e) => {
                     e.stopPropagation()
                     handleQuickLookup(token.origin)
@@ -331,7 +331,7 @@ export default function ReadingPage({
             size="sm"
             onClick={handleGenerateAI}
             disabled={isGeneratingAI}
-            className="text-xs gap-1.5 bg-gradient-to-r from-purple-600 via-indigo-600 to-pink-600 text-white font-bold shadow-md shadow-purple-500/20 hover:scale-105 transition-all"
+            className="text-xs gap-1.5 bg-gradient-to-r from-purple-600 via-brand-600 to-pink-600 text-white font-bold shadow-md shadow-purple-500/20 hover:scale-105 transition-all"
           >
             {isGeneratingAI ? (
               <>
@@ -353,7 +353,7 @@ export default function ReadingPage({
               onClick={() => setShowPinyin(!showPinyin)}
               className="text-xs gap-1"
             >
-              <Languages className="size-3.5 text-indigo-600" />
+              <Languages className="size-3.5 text-brand-600" />
               {showPinyin ? 'Pinyin: BẬT' : 'Pinyin: TẮT'}
             </Button>
           )}
@@ -371,7 +371,7 @@ export default function ReadingPage({
           <Button
             size="sm"
             onClick={() => speakMultilingualText(currentPassage.content)}
-            className="text-xs gap-1 bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-medium shadow-md shadow-indigo-500/20"
+            className="text-xs gap-1 yuban-action text-white font-medium shadow-md shadow-brand-500/20"
           >
             <Volume2 className="size-3.5" /> Nghe
           </Button>
@@ -389,7 +389,7 @@ export default function ReadingPage({
       {passages.length > 1 && (
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none text-xs">
           <span className="font-bold text-muted-foreground shrink-0 flex items-center gap-1 pr-1">
-            <Layers className="size-3.5 text-indigo-500" /> Chủ đề:
+            <Layers className="size-3.5 text-brand-500" /> Chủ đề:
           </span>
           {passages.map((p, idx) => {
             const isActive = currentPassageIdx === idx
@@ -400,7 +400,7 @@ export default function ReadingPage({
                 onClick={() => handleSwitchPassage(idx)}
                 className={`py-1.5 px-3 rounded-xl font-bold whitespace-nowrap shrink-0 transition flex items-center gap-1.5 ${
                   isActive
-                    ? 'bg-indigo-600 text-white shadow-sm ring-2 ring-indigo-500/30'
+                    ? 'bg-brand-600 text-white shadow-sm ring-2 ring-brand-500/30'
                     : 'bg-muted/60 hover:bg-muted text-muted-foreground hover:text-foreground border border-border/60'
                 }`}
               >
@@ -416,7 +416,7 @@ export default function ReadingPage({
         <CardHeader className="bg-muted/30 border-b border-border/60 pb-3 pt-4">
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <Badge variant="outline" className="text-[10px] font-semibold border-indigo-500/30 text-indigo-600 dark:text-indigo-400">
+              <Badge variant="outline" className="text-[10px] font-semibold border-brand-500/30 text-brand-600 dark:text-brand-400">
                 {currentPassage.genre}
               </Badge>
               <CardTitle className="text-lg sm:text-xl font-bold">
@@ -435,12 +435,12 @@ export default function ReadingPage({
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') handleQuickLookup(lookupInput)
                   }}
-                  className="h-8 w-28 sm:w-36 text-xs px-2.5 pr-7 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="h-8 w-28 sm:w-36 text-xs px-2.5 pr-7 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />
                 <button
                   type="button"
                   onClick={() => handleQuickLookup(lookupInput)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-indigo-600"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-brand-600"
                 >
                   <Search className="size-3.5" />
                 </button>
@@ -467,7 +467,7 @@ export default function ReadingPage({
           {/* Quick Target Vocabulary Inspector Bar */}
           <div className="space-y-2 pt-3 border-t border-border/60">
             <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
-              <Search className="size-3 text-indigo-500" /> Chạm vào từ để tra nghĩa & nghe phát âm:
+              <Search className="size-3 text-brand-500" /> Chạm vào từ để tra nghĩa & nghe phát âm:
             </span>
 
             <div className="flex flex-wrap gap-2">
@@ -480,8 +480,8 @@ export default function ReadingPage({
                     onClick={() => handleWordClick(wordObj)}
                     className={`px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center gap-1.5 cursor-pointer ${
                       isSelected
-                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-md ring-2 ring-indigo-500/30'
-                        : 'bg-indigo-500/5 hover:bg-indigo-500/10 border-indigo-500/20 text-indigo-600 dark:text-indigo-400'
+                        ? 'bg-brand-600 text-white border-brand-600 shadow-md ring-2 ring-brand-500/30'
+                        : 'bg-brand-500/5 hover:bg-brand-500/10 border-brand-500/20 text-brand-600 dark:text-brand-400'
                     }`}
                   >
                     <span>{wordObj.term}</span>
@@ -494,15 +494,15 @@ export default function ReadingPage({
 
           {/* Selected Word Details Popup Card with Magnifying Glass Inspector */}
           {selectedWord && (
-            <div className="p-4 rounded-2xl bg-gradient-to-r from-indigo-500/10 via-card to-blue-500/10 border-2 border-indigo-500/30 space-y-2 animate-in fade-in zoom-in-95">
+            <div className="p-4 rounded-2xl bg-gradient-to-r from-brand-500/10 via-card to-blue-500/10 border-2 border-brand-500/30 space-y-2 animate-in fade-in zoom-in-95">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="size-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center">
+                  <div className="size-7 rounded-lg bg-brand-600 text-white flex items-center justify-center">
                     <Search className="size-3.5" />
                   </div>
                   <span className="text-lg font-black text-foreground">{selectedWord.term}</span>
                   {selectedWord.phonetic && (
-                    <Badge variant="outline" className="font-mono text-xs border-indigo-500/30 bg-indigo-500/5 text-indigo-600 dark:text-indigo-400">
+                    <Badge variant="outline" className="font-mono text-xs border-brand-500/30 bg-brand-500/5 text-brand-600 dark:text-brand-400">
                       {selectedWord.phonetic}
                     </Badge>
                   )}
@@ -513,7 +513,7 @@ export default function ReadingPage({
                     variant="ghost"
                     size="sm"
                     onClick={() => speakMultilingualText(selectedWord.term)}
-                    className="gap-1 text-xs text-indigo-600 dark:text-indigo-400 h-8"
+                    className="gap-1 text-xs text-brand-600 dark:text-brand-400 h-8"
                   >
                     <Volume2 className="size-4" /> Phát âm
                   </Button>
@@ -527,7 +527,7 @@ export default function ReadingPage({
                 </div>
               </div>
               <p className="text-sm font-medium text-foreground">
-                Nghĩa: <span className="font-bold text-indigo-600 dark:text-indigo-400">{selectedWord.definition}</span>
+                Nghĩa: <span className="font-bold text-brand-600 dark:text-brand-400">{selectedWord.definition}</span>
               </p>
             </div>
           )}
@@ -538,12 +538,12 @@ export default function ReadingPage({
       <div className="space-y-5">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <h2 className="text-xl font-bold flex items-center gap-2">
-            <HelpCircle className="size-5 text-indigo-600" />
+            <HelpCircle className="size-5 text-brand-600" />
             Bộ câu hỏi đọc hiểu ({currentPassage.questions.length} câu)
           </h2>
 
           {quizSubmitted && (
-            <Badge className="text-xs font-bold bg-indigo-600 text-white">
+            <Badge className="text-xs font-bold bg-brand-600 text-white">
               Đúng: {correctAnswersCount} / {currentPassage.questions.length} câu
             </Badge>
           )}
@@ -561,12 +561,12 @@ export default function ReadingPage({
                   <div className="flex items-start justify-between gap-3">
                     <div className="space-y-1.5 flex-1">
                       <div className="flex items-center gap-2">
-                        <Badge variant="outline" className="text-[11px] font-bold border-indigo-500/30 text-indigo-600 dark:text-indigo-400">
+                        <Badge variant="outline" className="text-[11px] font-bold border-brand-500/30 text-brand-600 dark:text-brand-400">
                           Câu {qIdx + 1}
                         </Badge>
                         {isZh && (
                           <Badge variant="secondary" className="text-[10px] gap-1 font-mono">
-                            <Languages className="size-3 text-indigo-500" /> Tiếng Trung
+                            <Languages className="size-3 text-brand-500" /> Tiếng Trung
                           </Badge>
                         )}
                       </div>
@@ -579,7 +579,7 @@ export default function ReadingPage({
                       variant="ghost"
                       size="icon"
                       onClick={() => speakMultilingualText(q.question)}
-                      className="size-8 text-muted-foreground hover:text-indigo-600 shrink-0 rounded-lg"
+                      className="size-8 text-muted-foreground hover:text-brand-600 shrink-0 rounded-lg"
                       title="Nghe phát âm câu hỏi"
                     >
                       <Volume2 className="size-4" />
@@ -594,7 +594,7 @@ export default function ReadingPage({
                       const optPinyin = getPinyinString(opt)
                       const hasChinese = /[\u4e00-\u9fa5]/.test(opt)
 
-                      let containerStyle = 'border-border/80 bg-card hover:bg-muted/50 hover:border-indigo-300 dark:hover:border-indigo-800'
+                      let containerStyle = 'border-border/80 bg-card hover:bg-muted/50 hover:border-brand-300 dark:hover:border-brand-800'
                       if (quizSubmitted) {
                         if (isCorrectOption) {
                           containerStyle = 'border-emerald-500 bg-emerald-500/10 text-emerald-950 dark:text-emerald-50 shadow-sm ring-2 ring-emerald-500/20'
@@ -604,7 +604,7 @@ export default function ReadingPage({
                           containerStyle = 'border-border/60 bg-muted/20 opacity-75'
                         }
                       } else if (isSelected) {
-                        containerStyle = 'border-indigo-600 bg-indigo-500/10 text-indigo-900 dark:text-indigo-100 font-semibold ring-2 ring-indigo-500/30'
+                        containerStyle = 'border-brand-600 bg-brand-500/10 text-brand-900 dark:text-brand-100 font-semibold ring-2 ring-brand-500/30'
                       }
 
                       return (
@@ -623,8 +623,8 @@ export default function ReadingPage({
                                   : quizSubmitted && isSelected
                                   ? 'bg-rose-600 text-white border-rose-600'
                                   : isSelected
-                                  ? 'bg-indigo-600 text-white border-indigo-600'
-                                  : 'bg-muted text-muted-foreground border-border/80 group-hover:bg-indigo-100 dark:group-hover:bg-indigo-950/50'
+                                  ? 'bg-brand-600 text-white border-brand-600'
+                                  : 'bg-muted text-muted-foreground border-border/80 group-hover:bg-brand-100 dark:group-hover:bg-brand-950/50'
                               }`}>
                                 {String.fromCharCode(65 + optIdx)}
                               </span>
@@ -642,7 +642,7 @@ export default function ReadingPage({
                                     e.stopPropagation()
                                     speakMultilingualText(opt)
                                   }}
-                                  className="size-7 rounded-lg text-muted-foreground hover:text-indigo-600 hover:bg-muted/80 flex items-center justify-center cursor-pointer transition"
+                                  className="size-7 rounded-lg text-muted-foreground hover:text-brand-600 hover:bg-muted/80 flex items-center justify-center cursor-pointer transition"
                                   title="Nghe phát âm đáp án"
                                 >
                                   <Volume2 className="size-3.5" />
@@ -670,7 +670,7 @@ export default function ReadingPage({
                                 ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-800 dark:text-emerald-200 font-semibold'
                                 : quizSubmitted && isSelected
                                 ? 'bg-rose-500/15 border-rose-500/30 text-rose-800 dark:text-rose-200 font-semibold'
-                                : 'bg-indigo-500/10 border-indigo-500/20 text-indigo-700 dark:text-indigo-300'
+                                : 'bg-brand-500/10 border-brand-500/20 text-brand-700 dark:text-brand-300'
                             }`}>
                               <span className="flex items-center gap-1.5 truncate">
                                 <span className="opacity-70">🗣️ Pinyin:</span>
@@ -740,7 +740,7 @@ export default function ReadingPage({
                               variant="ghost"
                               size="sm"
                               onClick={() => speakMultilingualText(q.explanation)}
-                              className="h-7 text-xs text-indigo-600 dark:text-indigo-400 gap-1 hover:bg-indigo-50 dark:hover:bg-indigo-950/40"
+                              className="h-7 text-xs text-brand-600 dark:text-brand-400 gap-1 hover:bg-brand-50 dark:hover:bg-brand-950/40"
                             >
                               <Volume2 className="size-3.5" /> Nghe giải thích
                             </Button>
@@ -763,13 +763,13 @@ export default function ReadingPage({
             size="lg"
             onClick={handleSubmitQuiz}
             disabled={Object.keys(selectedAnswers).length < currentPassage.questions.length}
-            className="w-full bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-bold text-base shadow-lg shadow-indigo-500/25 cursor-pointer hover:scale-[1.01] transition-transform"
+            className="w-full yuban-action text-white font-bold text-base shadow-lg shadow-brand-500/25 cursor-pointer hover:scale-[1.01] transition-transform"
           >
             Nộp bài & Kiểm tra đáp án
           </Button>
         ) : (
           <div className="p-6 rounded-2xl bg-gradient-to-b from-card to-muted/40 border border-border text-center space-y-4">
-            <Trophy className="size-12 text-indigo-600 mx-auto" />
+            <Trophy className="size-12 text-brand-600 mx-auto" />
             <div className="space-y-1">
               <h3 className="text-xl font-black">
                 Kết quả: {correctAnswersCount} / {currentPassage.questions.length} câu đúng

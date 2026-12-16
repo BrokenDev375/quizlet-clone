@@ -168,7 +168,7 @@ export default function EditSetPage({ params }: { params: Promise<{ id: string }
   if (initialLoading) {
     return (
       <div className="max-w-5xl mx-auto px-4 py-16 text-center">
-        <div className="inline-block size-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+        <div className="inline-block size-8 border-4 border-brand-600 border-t-transparent rounded-full animate-spin" />
         <p className="mt-4 text-sm text-muted-foreground">Đang tải dữ liệu chỉnh sửa...</p>
       </div>
     )
@@ -197,7 +197,7 @@ export default function EditSetPage({ params }: { params: Promise<{ id: string }
               variant="outline"
               size="sm"
               onClick={handleAutoPinyinAll}
-              className="gap-1.5 text-xs text-indigo-600 dark:text-indigo-400 border-indigo-500/30"
+              className="gap-1.5 text-xs text-brand-600 dark:text-brand-400 border-brand-500/30"
               title="Tự động tạo Pinyin cho toàn bộ chữ Hán"
             >
               <Wand2 className="size-3.5" /> Tự sinh Pinyin
@@ -216,7 +216,7 @@ export default function EditSetPage({ params }: { params: Promise<{ id: string }
             <Button
               type="submit"
               disabled={loading}
-              className="bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-medium shadow-md shadow-indigo-500/20"
+              className="yuban-action text-white font-medium shadow-md shadow-brand-500/20"
             >
               {loading ? <Loader2 className="size-4 animate-spin mr-2" /> : null}
               Lưu thay đổi
@@ -274,7 +274,7 @@ export default function EditSetPage({ params }: { params: Promise<{ id: string }
               onClick={() => setIsPublic(!isPublic)}
               className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border transition ${
                 isPublic
-                  ? 'border-indigo-500/30 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400'
+                  ? 'border-brand-500/30 bg-brand-500/10 text-brand-600 dark:text-brand-400'
                   : 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400'
               }`}
             >
@@ -296,10 +296,10 @@ export default function EditSetPage({ params }: { params: Promise<{ id: string }
           <h2 className="text-lg font-bold">Danh sách thẻ ({cards.length})</h2>
 
           {cards.map((card, index) => (
-            <Card key={index} className="border-border/80 bg-card/60 hover:border-indigo-500/40 transition">
+            <Card key={index} className="border-border/80 bg-card/60 hover:border-brand-500/40 transition">
               <CardContent className="p-4 sm:p-6 space-y-4">
                 <div className="flex items-center justify-between border-b border-border/50 pb-3">
-                  <span className="font-bold text-sm text-indigo-600 dark:text-indigo-400">
+                  <span className="font-bold text-sm text-brand-600 dark:text-brand-400">
                     Thẻ {index + 1}
                   </span>
                   <button
@@ -329,7 +329,7 @@ export default function EditSetPage({ params }: { params: Promise<{ id: string }
 
                   {/* 2. Phiên âm IPA / Pinyin */}
                   <div className="space-y-1.5 md:col-span-4">
-                    <label className="text-xs uppercase font-semibold tracking-wider text-indigo-600 dark:text-indigo-400 h-5 flex items-center justify-between">
+                    <label className="text-xs uppercase font-semibold tracking-wider text-brand-600 dark:text-brand-400 h-5 flex items-center justify-between">
                       <span className="truncate">Phiên âm (Pinyin/IPA)</span>
                       <span className="text-[10px] text-muted-foreground/80 font-normal lowercase shrink-0">
                         (tự sinh)
@@ -339,7 +339,7 @@ export default function EditSetPage({ params }: { params: Promise<{ id: string }
                       placeholder="VD: nǐ hǎo hoặc /ˈæp.əl/..."
                       value={card.phonetic || ''}
                       onChange={(e) => handleCardChange(index, 'phonetic', e.target.value)}
-                      className="h-10 bg-background text-indigo-600 dark:text-indigo-400 font-mono text-sm font-semibold border-indigo-500/30"
+                      className="h-10 bg-background text-brand-600 dark:text-brand-400 font-mono text-sm font-semibold border-brand-500/30"
                     />
                   </div>
 
@@ -383,7 +383,7 @@ export default function EditSetPage({ params }: { params: Promise<{ id: string }
             type="button"
             variant="outline"
             onClick={handleAddCard}
-            className="w-full py-6 border-dashed border-2 border-border hover:border-indigo-500 hover:text-indigo-600 font-semibold gap-2 transition"
+            className="w-full py-6 border-dashed border-2 border-border hover:border-brand-500 hover:text-brand-600 font-semibold gap-2 transition"
           >
             <Plus className="size-5" /> Thêm thẻ mới
           </Button>
@@ -394,7 +394,7 @@ export default function EditSetPage({ params }: { params: Promise<{ id: string }
             type="submit"
             disabled={loading}
             size="lg"
-            className="bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-semibold shadow-lg shadow-indigo-500/25 px-8"
+            className="yuban-action text-white font-semibold shadow-lg shadow-brand-500/25 px-8"
           >
             {loading ? <Loader2 className="size-4 animate-spin mr-2" /> : null}
             Lưu thay đổi

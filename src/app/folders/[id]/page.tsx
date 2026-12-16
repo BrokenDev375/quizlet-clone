@@ -140,7 +140,7 @@ export default function FolderDetailPage({ params }: { params: Promise<{ id: str
   if (loading) {
     return (
       <div className="max-w-6xl mx-auto px-4 py-16 text-center">
-        <div className="inline-block size-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+        <div className="inline-block size-8 border-4 border-brand-600 border-t-transparent rounded-full animate-spin" />
         <p className="mt-4 text-sm text-muted-foreground">Đang tải thư mục...</p>
       </div>
     )
@@ -203,7 +203,7 @@ export default function FolderDetailPage({ params }: { params: Promise<{ id: str
             <Button
               size="sm"
               onClick={() => setAddSetsModalOpen(true)}
-              className="bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white gap-1.5"
+              className="yuban-action text-white gap-1.5"
             >
               <FolderPlus className="size-4" /> Thêm học phần
             </Button>
@@ -272,7 +272,7 @@ export default function FolderDetailPage({ params }: { params: Promise<{ id: str
             <div className="flex justify-center gap-3 pt-2 flex-wrap">
               <Button
                 onClick={() => setAddSetsModalOpen(true)}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white gap-1.5"
+                className="bg-brand-600 hover:bg-brand-700 text-white gap-1.5"
               >
                 <FolderPlus className="size-4" /> Thêm học phần có sẵn
               </Button>
@@ -300,11 +300,11 @@ export default function FolderDetailPage({ params }: { params: Promise<{ id: str
           {filteredSets.map((s) => (
             <Card
               key={s.id}
-              className="border-border/80 bg-card hover:border-indigo-500/50 hover:shadow-md transition duration-200 h-full flex flex-col justify-between group"
+              className="border-border/80 bg-card hover:border-brand-500/50 hover:shadow-md transition duration-200 h-full flex flex-col justify-between group"
             >
               <CardContent className="p-5 space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-brand-500/10 text-brand-600 dark:text-brand-400">
                     {s.card_count} thẻ
                   </span>
                   <div className="flex items-center gap-1.5">
@@ -329,7 +329,7 @@ export default function FolderDetailPage({ params }: { params: Promise<{ id: str
                 </div>
 
                 <Link href={`/sets/${s.id}`} className="block">
-                  <h3 className="font-bold text-base text-foreground group-hover:text-indigo-600 transition line-clamp-1">
+                  <h3 className="font-bold text-base text-foreground group-hover:text-brand-600 transition line-clamp-1">
                     {s.title}
                   </h3>
                   {s.description && (
@@ -345,7 +345,7 @@ export default function FolderDetailPage({ params }: { params: Promise<{ id: str
                 className="px-5 py-3 border-t border-border/40 flex items-center justify-between text-xs text-muted-foreground hover:bg-muted/20 transition"
               >
                 <span>{new Date(s.created_at).toLocaleDateString('vi-VN')}</span>
-                <span className="text-indigo-600 font-medium group-hover:translate-x-1 transition flex items-center gap-1">
+                <span className="text-brand-600 font-medium group-hover:translate-x-1 transition flex items-center gap-1">
                   Học ngay <ArrowRight className="size-3.5" />
                 </span>
               </Link>

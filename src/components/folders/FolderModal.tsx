@@ -156,7 +156,7 @@ function FolderModalContent({
             <Button
               type="submit"
               disabled={saving || !name.trim()}
-              className="bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white gap-1.5"
+              className="yuban-action text-white gap-1.5"
             >
               {saving && <Loader2 className="size-4 animate-spin" />}
               {initialFolder ? 'Lưu thay đổi' : 'Tạo thư mục'}

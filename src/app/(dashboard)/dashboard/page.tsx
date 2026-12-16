@@ -175,7 +175,7 @@ export default function DashboardPage() {
   if (loading) {
     return (
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 text-center">
-        <div className="inline-block size-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+        <div className="inline-block size-8 border-4 border-brand-600 border-t-transparent rounded-full animate-spin" />
         <p className="mt-4 text-sm text-muted-foreground">Đang tải thư viện của bạn...</p>
       </div>
     )
@@ -203,7 +203,7 @@ export default function DashboardPage() {
                 setEditingFolder(null)
                 setFolderModalOpen(true)
               }}
-              className="gap-2 border-indigo-500/30 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/10"
+              className="gap-2 border-brand-500/30 text-brand-600 dark:text-brand-400 hover:bg-brand-500/10"
             >
               <FolderPlus className="size-4" />
               Tạo thư mục
@@ -211,7 +211,7 @@ export default function DashboardPage() {
           )}
 
           <Link href="/sets/new">
-            <Button className="bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-medium gap-2 shadow-md shadow-indigo-500/20">
+            <Button className="yuban-action text-white font-medium gap-2 shadow-md shadow-brand-500/20">
               <Plus className="size-4" />
               Tạo học phần mới
             </Button>
@@ -242,7 +242,7 @@ export default function DashboardPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="border-border/80 bg-card/60">
           <CardContent className="p-4 sm:p-5 flex items-center gap-3.5">
-            <div className="size-11 rounded-xl bg-indigo-500/10 text-indigo-600 flex items-center justify-center shrink-0">
+            <div className="size-11 rounded-xl bg-brand-500/10 text-brand-600 flex items-center justify-center shrink-0">
               <Layers className="size-5" />
             </div>
             <div>
@@ -294,7 +294,7 @@ export default function DashboardPage() {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-bold tracking-tight flex items-center gap-2">
-              <FolderOpen className="size-5 text-indigo-600" />
+              <FolderOpen className="size-5 text-brand-600" />
               Thư mục của tôi
               <span className="text-sm font-normal text-muted-foreground">({folders.length})</span>
             </h2>
@@ -306,7 +306,7 @@ export default function DashboardPage() {
                   setEditingFolder(null)
                   setFolderModalOpen(true)
                 }}
-                className="text-xs text-indigo-600 hover:text-indigo-700 gap-1"
+                className="text-xs text-brand-600 hover:text-brand-700 gap-1"
               >
                 <Plus className="size-3.5" /> Thêm thư mục
               </Button>
@@ -317,7 +317,7 @@ export default function DashboardPage() {
             <Card className="border-dashed border-2 bg-card/30">
               <CardContent className="p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div className="flex items-center gap-4 text-center sm:text-left">
-                  <div className="size-12 rounded-2xl bg-indigo-500/10 text-indigo-600 flex items-center justify-center shrink-0">
+                  <div className="size-12 rounded-2xl bg-brand-500/10 text-brand-600 flex items-center justify-center shrink-0">
                     <FolderPlus className="size-6" />
                   </div>
                   <div>
@@ -335,7 +335,7 @@ export default function DashboardPage() {
                     setEditingFolder(null)
                     setFolderModalOpen(true)
                   }}
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white gap-1.5 shrink-0"
+                  className="bg-brand-600 hover:bg-brand-700 text-white gap-1.5 shrink-0"
                 >
                   <FolderPlus className="size-4" /> Tạo thư mục đầu tiên
                 </Button>
@@ -359,7 +359,7 @@ export default function DashboardPage() {
                               <FolderIcon className="size-5" />
                             </div>
                             <div className="min-w-0">
-                              <h3 className="font-bold text-base text-foreground group-hover:text-indigo-600 transition truncate">
+                              <h3 className="font-bold text-base text-foreground group-hover:text-brand-600 transition truncate">
                                 {folder.name}
                               </h3>
                               <p className="text-xs text-muted-foreground">
@@ -440,7 +440,7 @@ export default function DashboardPage() {
               onClick={() => setActiveFilter('all')}
               className={`px-3 py-1.5 rounded-full text-xs font-semibold transition border ${
                 activeFilter === 'all'
-                  ? 'bg-indigo-600 text-white border-indigo-600'
+                  ? 'bg-brand-600 text-white border-brand-600'
                   : 'bg-card text-muted-foreground border-border hover:text-foreground hover:border-foreground/30'
               }`}
             >
@@ -468,7 +468,7 @@ export default function DashboardPage() {
                   onClick={() => setActiveFilter(folder.id)}
                   className={`px-3 py-1.5 rounded-full text-xs font-semibold transition border flex items-center gap-1.5 ${
                     isSelected
-                      ? 'bg-indigo-600 text-white border-indigo-600'
+                      ? 'bg-brand-600 text-white border-brand-600'
                       : 'bg-card text-muted-foreground border-border hover:text-foreground hover:border-foreground/30'
                   }`}
                 >
@@ -495,7 +495,7 @@ export default function DashboardPage() {
               </div>
               <div className="flex justify-center gap-3 pt-2">
                 <Link href="/sets/new">
-                  <Button className="bg-indigo-600 hover:bg-indigo-700 text-white gap-1.5">
+                  <Button className="bg-brand-600 hover:bg-brand-700 text-white gap-1.5">
                     <Plus className="size-4" /> Tạo ngay
                   </Button>
                 </Link>
@@ -534,11 +534,11 @@ export default function DashboardPage() {
               return (
                 <Card
                   key={s.id}
-                  className="border-border/80 bg-card hover:border-indigo-500/50 hover:shadow-md transition duration-200 h-full flex flex-col justify-between group"
+                  className="border-border/80 bg-card hover:border-brand-500/50 hover:shadow-md transition duration-200 h-full flex flex-col justify-between group"
                 >
                   <CardContent className="p-5 space-y-3">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+                      <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-brand-500/10 text-brand-600 dark:text-brand-400">
                         {s.card_count} thẻ
                       </span>
 
@@ -548,7 +548,7 @@ export default function DashboardPage() {
                             type="button"
                             onClick={() => setAssignSetTarget(s)}
                             title="Thêm / chuyển thư mục"
-                            className="p-1.5 rounded-lg text-muted-foreground hover:text-indigo-600 hover:bg-indigo-500/10 transition"
+                            className="p-1.5 rounded-lg text-muted-foreground hover:text-brand-600 hover:bg-brand-500/10 transition"
                           >
                             <FolderPlus className="size-4" />
                           </button>
@@ -566,7 +566,7 @@ export default function DashboardPage() {
                     </div>
 
                     <Link href={`/sets/${s.id}`} className="block">
-                      <h3 className="font-bold text-base text-foreground group-hover:text-indigo-600 transition line-clamp-1">
+                      <h3 className="font-bold text-base text-foreground group-hover:text-brand-600 transition line-clamp-1">
                         {s.title}
                       </h3>
                       {s.description && (
@@ -606,7 +606,7 @@ export default function DashboardPage() {
                     className="px-5 py-3 border-t border-border/40 flex items-center justify-between text-xs text-muted-foreground hover:bg-muted/20 transition"
                   >
                     <span>{new Date(s.created_at).toLocaleDateString('vi-VN')}</span>
-                    <span className="text-indigo-600 font-medium group-hover:translate-x-1 transition flex items-center gap-1">
+                    <span className="text-brand-600 font-medium group-hover:translate-x-1 transition flex items-center gap-1">
                       Học ngay <ArrowRight className="size-3.5" />
                     </span>
                   </Link>

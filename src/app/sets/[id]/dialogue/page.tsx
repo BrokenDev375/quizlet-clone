@@ -100,7 +100,7 @@ export default function DialoguePage({
   if (loading) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center space-y-4">
-        <div className="size-12 rounded-full border-4 border-indigo-600 border-t-transparent animate-spin" />
+        <div className="size-12 rounded-full border-4 border-brand-600 border-t-transparent animate-spin" />
         <p className="text-muted-foreground text-sm font-medium">Đang khởi tạo phòng Hội thoại...</p>
       </div>
     )
@@ -148,7 +148,7 @@ export default function DialoguePage({
             size="sm"
             onClick={handleGenerateAI}
             disabled={isGeneratingAI}
-            className="text-xs gap-1.5 bg-gradient-to-r from-purple-600 via-indigo-600 to-pink-600 text-white font-bold shadow-md shadow-purple-500/20 hover:scale-105 transition-all"
+            className="text-xs gap-1.5 bg-gradient-to-r from-purple-600 via-brand-600 to-pink-600 text-white font-bold shadow-md shadow-purple-500/20 hover:scale-105 transition-all"
           >
             {isGeneratingAI ? (
               <>
@@ -175,7 +175,7 @@ export default function DialoguePage({
           <Button
             size="sm"
             onClick={handlePlayAll}
-            className="text-xs gap-1.5 bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-medium shadow-md shadow-indigo-500/20"
+            className="text-xs gap-1.5 yuban-action text-white font-medium shadow-md shadow-brand-500/20"
           >
             <Play className="size-3.5" /> Nghe toàn bộ
           </Button>
@@ -227,7 +227,7 @@ export default function DialoguePage({
                         : 'bg-card hover:bg-muted/60 border-border/80'
                       : isActive
                       ? 'bg-emerald-500/15 border-emerald-500 ring-2 ring-emerald-500/30'
-                      : 'bg-indigo-500/5 hover:bg-indigo-500/10 border-indigo-500/20'
+                      : 'bg-brand-500/5 hover:bg-brand-500/10 border-brand-500/20'
                   }`}
                   onClick={() => handlePlayLine(line)}
                 >
@@ -241,7 +241,7 @@ export default function DialoguePage({
                         e.stopPropagation()
                         handlePlayLine(line)
                       }}
-                      className="p-1 rounded-full hover:bg-background/80 text-indigo-600 dark:text-indigo-400 shrink-0 transition"
+                      className="p-1 rounded-full hover:bg-background/80 text-brand-600 dark:text-brand-400 shrink-0 transition"
                       title="Phát âm câu này"
                     >
                       <Volume2 className="size-4" />
@@ -249,7 +249,7 @@ export default function DialoguePage({
                   </div>
 
                   {line.phonetic && (
-                    <p className="text-xs font-mono text-indigo-600 dark:text-indigo-400">
+                    <p className="text-xs font-mono text-brand-600 dark:text-brand-400">
                       {line.phonetic}
                     </p>
                   )}

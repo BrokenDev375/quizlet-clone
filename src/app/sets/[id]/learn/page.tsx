@@ -22,6 +22,7 @@ import { Input } from '@/components/ui/input'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Brain, ArrowLeft, CheckCircle2, XCircle, RotateCcw, Trophy, Sparkles, ArrowRight, Volume2, Layers, Flame, Languages } from 'lucide-react'
+import { canUseStudyShortcut } from '@/lib/quiz/keyboard-shortcuts'
 
 export default function LearnModePage({
   params,
@@ -297,6 +298,7 @@ export default function LearnModePage({
 
 
   const onKeyDown = useEffectEvent((e: KeyboardEvent) => {
+      if (!canUseStudyShortcut(e)) return
       if (loading || isFullyMastered || showRoundSummary || currentQueue.length === 0) return
 
       const currentQ = currentQueue[currentIndex]
@@ -337,7 +339,7 @@ export default function LearnModePage({
   if (loading) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center space-y-4">
-        <div className="size-12 rounded-full border-4 border-indigo-600 border-t-transparent animate-spin" />
+        <div className="size-12 rounded-full border-4 border-brand-600 border-t-transparent animate-spin" />
         <p className="text-muted-foreground text-sm font-medium">Đang khởi tạo thuật toán học thích ứng...</p>
       </div>
     )
@@ -399,7 +401,7 @@ export default function LearnModePage({
               <div className="text-xs text-muted-foreground">Đã thuộc vĩnh viễn</div>
             </div>
             <div className="p-3 bg-card rounded-xl border border-border/40">
-              <div className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">{roundNumber}</div>
+              <div className="text-2xl font-bold text-brand-600 dark:text-brand-400">{roundNumber}</div>
               <div className="text-xs text-muted-foreground">Vòng học đã vượt qua</div>
             </div>
             <div className="p-3 bg-card rounded-xl border border-border/40">
@@ -424,7 +426,7 @@ export default function LearnModePage({
               href={`/sets/${setId}/test`}
               className={buttonVariants({
                 size: 'lg',
-                className: 'gap-2 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white shadow-lg shadow-indigo-500/20',
+                className: 'gap-2 yuban-action text-white shadow-lg shadow-brand-500/20',
               })}
             >
               <Sparkles className="size-4" /> Làm bài kiểm tra (Test Mode)
@@ -448,7 +450,7 @@ export default function LearnModePage({
     return (
       <div className="container max-w-xl mx-auto py-12 px-4 space-y-6 animate-in fade-in duration-200">
         <Card className="border-border shadow-xl p-6 sm:p-8 space-y-6 text-center">
-          <div className="inline-flex size-14 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 items-center justify-center mx-auto">
+          <div className="inline-flex size-14 rounded-2xl bg-brand-500/10 text-brand-600 dark:text-brand-400 items-center justify-center mx-auto">
             <Layers className="size-7" />
           </div>
 
@@ -495,7 +497,7 @@ export default function LearnModePage({
             <Button
               size="lg"
               onClick={startNextRound}
-              className="w-full h-12 text-base font-semibold bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white shadow-lg shadow-indigo-500/25 gap-2"
+              className="w-full h-12 text-base font-semibold yuban-action text-white shadow-lg shadow-brand-500/25 gap-2"
             >
               Tiếp tục Vòng {roundNumber + 1} <ArrowRight className="size-5" />
             </Button>
@@ -550,10 +552,10 @@ export default function LearnModePage({
 
       const rtClass =
         size === 'lg'
-          ? 'text-[11px] sm:text-xs font-normal text-indigo-600 dark:text-indigo-400 select-none pb-0.5'
+          ? 'text-[11px] sm:text-xs font-normal text-brand-600 dark:text-brand-400 select-none pb-0.5'
           : size === 'sm'
-          ? 'text-[9px] sm:text-[10px] font-normal text-indigo-600 dark:text-indigo-400 select-none pb-0.5'
-          : 'text-[10px] sm:text-[11px] font-normal text-indigo-600 dark:text-indigo-400 select-none pb-0.5'
+          ? 'text-[9px] sm:text-[10px] font-normal text-brand-600 dark:text-brand-400 select-none pb-0.5'
+          : 'text-[10px] sm:text-[11px] font-normal text-brand-600 dark:text-brand-400 select-none pb-0.5'
 
       return (
         <span className={shouldShowPinyin ? 'leading-[2.6] sm:leading-[2.9] inline' : 'inline'}>
@@ -600,12 +602,12 @@ export default function LearnModePage({
                 onClick={() => setShowPinyin(!showPinyin)}
                 className="text-xs h-7 gap-1 px-2.5"
               >
-                <Languages className="size-3.5 text-indigo-600" />
+                <Languages className="size-3.5 text-brand-600" />
                 {showPinyin ? 'Pinyin: BẬT' : 'Pinyin: TẮT'}
               </Button>
             )}
 
-            <Badge variant="outline" className="text-xs font-semibold px-2.5 py-1 gap-1.5 border-indigo-500/30 text-indigo-600 dark:text-indigo-400 bg-indigo-500/5">
+            <Badge variant="outline" className="text-xs font-semibold px-2.5 py-1 gap-1.5 border-brand-500/30 text-brand-600 dark:text-brand-400 bg-brand-500/5">
               <Layers className="size-3.5" /> Vòng {roundNumber}
             </Badge>
 
@@ -657,13 +659,13 @@ export default function LearnModePage({
       </div>
 
       {/* QUESTION CARD */}
-      <Card className="border-border/80 shadow-xl shadow-indigo-500/5 overflow-hidden bg-card backdrop-blur-sm">
+      <Card className="border-border/80 shadow-xl shadow-brand-500/5 overflow-hidden bg-card backdrop-blur-sm">
         {/* Question Header Bar */}
         <div className="px-6 py-3 bg-muted/40 border-b border-border/60 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Badge
               variant="secondary"
-              className="text-xs font-semibold uppercase tracking-wider bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-none"
+              className="text-xs font-semibold uppercase tracking-wider bg-brand-500/10 text-brand-600 dark:text-brand-400 border-none"
             >
               {currentQ.promptTypeLabel}
             </Badge>
@@ -720,7 +722,7 @@ export default function LearnModePage({
           {(currentQ.type === 'mc_term_to_def' || currentQ.type === 'mc_def_to_term') && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
               {currentQ.options?.map((option, idx) => {
-                let btnStyle = 'border-border/80 bg-card hover:bg-muted/60 hover:border-indigo-500/50'
+                let btnStyle = 'border-border/80 bg-card hover:bg-muted/60 hover:border-brand-500/50'
                 const isThisCorrect = option.trim() === currentQ.targetAnswer.trim()
                 const isThisSelected = option === selectedAnswer
                 const optPinyin = getPinyinString(option)
@@ -840,7 +842,7 @@ export default function LearnModePage({
                   value={writtenInput}
                   onChange={(e) => setWrittenInput(e.target.value)}
                   disabled={isAnswered}
-                  className="h-14 text-lg px-4 rounded-xl border-border focus-visible:ring-indigo-500 font-medium"
+                  className="h-14 text-lg px-4 rounded-xl border-border focus-visible:ring-brand-500 font-medium"
                 />
               </div>
 
@@ -858,7 +860,7 @@ export default function LearnModePage({
                   <Button
                     type="submit"
                     disabled={!writtenInput.trim()}
-                    className="h-10 px-6 bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-medium"
+                    className="h-10 px-6 yuban-action text-white font-medium"
                   >
                     Kiểm tra
                   </Button>
@@ -877,7 +879,7 @@ export default function LearnModePage({
               className="space-y-5 pt-2"
             >
               {/* Câu có ô trống inline */}
-              <div className="p-6 rounded-2xl bg-gradient-to-r from-indigo-500/10 via-card to-blue-500/10 border-2 border-indigo-500/30 text-lg sm:text-xl font-medium leading-loose">
+              <div className="p-6 rounded-2xl bg-gradient-to-r from-brand-500/10 via-card to-blue-500/10 border-2 border-brand-500/30 text-lg sm:text-xl font-medium leading-loose">
                 <span className="text-foreground">{currentQ.clozePrefix}</span>
                 <span className="inline-block mx-2 align-baseline">
                   <input
@@ -887,7 +889,7 @@ export default function LearnModePage({
                     value={writtenInput}
                     onChange={(e) => setWrittenInput(e.target.value)}
                     disabled={isAnswered}
-                    className="w-48 sm:w-56 h-11 text-center font-bold text-lg bg-background text-indigo-600 dark:text-indigo-400 border-2 border-indigo-500 shadow-md rounded-xl outline-none focus:ring-4 focus:ring-indigo-500/30 transition-all placeholder:text-muted-foreground/50"
+                    className="w-48 sm:w-56 h-11 text-center font-bold text-lg bg-background text-brand-600 dark:text-brand-400 border-2 border-brand-500 shadow-md rounded-xl outline-none focus:ring-4 focus:ring-brand-500/30 transition-all placeholder:text-muted-foreground/50"
                   />
                 </span>
                 <span className="text-foreground">{currentQ.clozeSuffix}</span>
@@ -901,7 +903,7 @@ export default function LearnModePage({
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className="text-muted-foreground">Gợi ý từ:</span>
-                  <Badge variant="outline" className="font-mono text-xs border-indigo-500/30 bg-indigo-500/5">
+                  <Badge variant="outline" className="font-mono text-xs border-brand-500/30 bg-brand-500/5">
                     {currentQ.letterHint}
                   </Badge>
                 </div>
@@ -921,7 +923,7 @@ export default function LearnModePage({
                   <Button
                     type="submit"
                     disabled={!writtenInput.trim()}
-                    className="h-11 px-8 text-base font-semibold bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-lg shadow-indigo-500/25"
+                    className="h-11 px-8 text-base font-semibold yuban-action text-white shadow-lg shadow-brand-500/25"
                   >
                     Kiểm tra đáp án
                   </Button>
@@ -1042,7 +1044,7 @@ export default function LearnModePage({
                   className={`h-11 px-6 font-semibold shrink-0 shadow-md ${
                     isCorrect
                       ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-500/20'
-                      : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-indigo-500/20'
+                      : 'bg-brand-600 hover:bg-brand-700 text-white shadow-brand-500/20'
                   }`}
                 >
                   Tiếp tục <ArrowRight className="size-4 ml-1.5" />

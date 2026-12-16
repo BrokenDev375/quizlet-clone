@@ -220,8 +220,8 @@ function MatchGame({ setId }: { setId: string }) {
             <button
               type="button"
               onClick={() => setShowPinyin((visible) => !visible)}
-              className={`p-2 rounded-xl border transition flex items-center gap-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${showPinyin
-                ? 'border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/15'
+              className={`p-2 rounded-xl border transition flex items-center gap-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${showPinyin
+                ? 'border-brand-500/30 bg-brand-500/10 text-brand-700 dark:text-brand-300 hover:bg-brand-500/15'
                 : 'border-border/80 bg-card text-muted-foreground hover:bg-muted/60 hover:text-foreground'}`}
               title={showPinyin ? 'Ẩn phiên âm Pinyin' : 'Hiện phiên âm Pinyin'}
               aria-label="Hiển thị Pinyin"
@@ -333,7 +333,7 @@ function MatchGame({ setId }: { setId: string }) {
 
             let tileStyle = 'border-border/80 bg-card hover:border-amber-500/50 hover:bg-amber-500/5 text-foreground'
             if (isSelected && !isWrongMatch) {
-              tileStyle = 'border-indigo-600 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 ring-2 ring-indigo-500/30 scale-[1.02]'
+              tileStyle = 'border-brand-600 bg-brand-500/10 text-brand-700 dark:text-brand-300 ring-2 ring-brand-500/30 scale-[1.02]'
             } else if (isWrongMatch) {
               tileStyle = 'border-rose-500 bg-rose-500/15 text-rose-700 dark:text-rose-300 animate-shake'
             }
@@ -348,7 +348,7 @@ function MatchGame({ setId }: { setId: string }) {
               >
                 <span>{item.text}</span>
                 {showPinyin && item.phonetic && (
-                  <span className="text-[11px] font-mono text-indigo-600 dark:text-indigo-400 font-normal">
+                  <span className="text-[11px] font-mono text-brand-600 dark:text-brand-400 font-normal">
                     {item.phonetic}
                   </span>
                 )}

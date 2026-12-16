@@ -162,7 +162,7 @@ function AddToFolderModalContent({
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border/80">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="size-9 rounded-xl bg-indigo-500/10 text-indigo-600 flex items-center justify-center shrink-0">
+            <div className="size-9 rounded-xl bg-brand-500/10 text-brand-600 flex items-center justify-center shrink-0">
               <FolderPlus className="size-5" />
             </div>
             <div className="min-w-0">
@@ -210,7 +210,7 @@ function AddToFolderModalContent({
                   type="submit"
                   size="sm"
                   disabled={creating || !newFolderName.trim()}
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white shrink-0 h-9 gap-1"
+                  className="bg-brand-600 hover:bg-brand-700 text-white shrink-0 h-9 gap-1"
                 >
                   {creating ? <Loader2 className="size-3.5 animate-spin" /> : <Plus className="size-3.5" />}
                   Tạo & Thêm
@@ -220,7 +220,7 @@ function AddToFolderModalContent({
               {/* Folder list */}
               {loading ? (
                 <div className="py-10 text-center">
-                  <Loader2 className="size-6 animate-spin mx-auto text-indigo-600" />
+                  <Loader2 className="size-6 animate-spin mx-auto text-brand-600" />
                   <p className="text-xs text-muted-foreground mt-2">Đang tải thư mục...</p>
                 </div>
               ) : folders.length === 0 ? (
@@ -242,7 +242,7 @@ function AddToFolderModalContent({
                         onClick={() => handleToggleFolder(folder)}
                         className={`w-full flex items-center justify-between gap-3 p-3 rounded-xl border transition text-left ${
                           checked
-                            ? 'border-indigo-500/60 bg-indigo-500/5'
+                            ? 'border-brand-500/60 bg-brand-500/5'
                             : 'border-border/80 hover:border-border hover:bg-muted/40'
                         }`}
                       >
@@ -263,7 +263,7 @@ function AddToFolderModalContent({
                         <div
                           className={`size-5 rounded-md flex items-center justify-center border transition shrink-0 ${
                             checked
-                              ? 'bg-indigo-600 border-indigo-600 text-white'
+                              ? 'bg-brand-600 border-brand-600 text-white'
                               : 'border-border bg-background'
                           }`}
                         >

@@ -265,7 +265,7 @@ export default function SpeakPracticePage({
   if (loading) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center space-y-4">
-        <div className="size-12 rounded-full border-4 border-indigo-600 border-t-transparent animate-spin" />
+        <div className="size-12 rounded-full border-4 border-brand-600 border-t-transparent animate-spin" />
         <p className="text-muted-foreground text-sm font-medium">Đang chuẩn bị phòng Luyện nói AI...</p>
       </div>
     )
@@ -303,7 +303,7 @@ export default function SpeakPracticePage({
     return (
       <div className="container max-w-2xl mx-auto py-12 px-4">
         <Card className="border-border/80 shadow-2xl p-6 sm:p-10 text-center space-y-8 bg-gradient-to-b from-card to-background">
-          <div className="inline-flex size-20 rounded-full bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 items-center justify-center text-white shadow-xl shadow-indigo-500/25 mx-auto animate-bounce">
+          <div className="inline-flex size-20 rounded-full bg-gradient-to-tr from-brand-500 via-purple-500 to-pink-500 items-center justify-center text-white shadow-xl shadow-brand-500/25 mx-auto animate-bounce">
             <Trophy className="size-10" />
           </div>
 
@@ -316,9 +316,9 @@ export default function SpeakPracticePage({
 
           {/* Stats Badges */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-2">
-            <div className="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/20">
+            <div className="p-4 rounded-2xl bg-brand-500/10 border border-brand-500/20">
               <span className="text-xs font-semibold text-muted-foreground">Điểm trung bình</span>
-              <p className="text-3xl font-black text-indigo-600 dark:text-indigo-400 mt-1">
+              <p className="text-3xl font-black text-brand-600 dark:text-brand-400 mt-1">
                 {avgScore}%
               </p>
             </div>
@@ -341,7 +341,7 @@ export default function SpeakPracticePage({
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4">
             <Button
               onClick={handleRestart}
-              className="w-full sm:w-auto bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-semibold gap-2"
+              className="w-full sm:w-auto bg-gradient-to-r from-brand-600 to-purple-600 text-white font-semibold gap-2"
               size="lg"
             >
               <RotateCcw className="size-4" /> Luyện lại lần nữa
@@ -396,10 +396,10 @@ export default function SpeakPracticePage({
 
       const rtClass =
         size === 'lg'
-          ? 'text-xs sm:text-sm font-normal text-indigo-600 dark:text-indigo-400 select-none pb-0.5'
+          ? 'text-xs sm:text-sm font-normal text-brand-600 dark:text-brand-400 select-none pb-0.5'
           : size === 'sm'
-          ? 'text-[9px] sm:text-[10px] font-normal text-indigo-600 dark:text-indigo-400 select-none pb-0.5'
-          : 'text-[10px] sm:text-[11px] font-normal text-indigo-600 dark:text-indigo-400 select-none pb-0.5'
+          ? 'text-[9px] sm:text-[10px] font-normal text-brand-600 dark:text-brand-400 select-none pb-0.5'
+          : 'text-[10px] sm:text-[11px] font-normal text-brand-600 dark:text-brand-400 select-none pb-0.5'
 
       return (
         <span className={shouldShowPinyin ? 'leading-[2.8] sm:leading-[3.2] inline' : 'inline'}>
@@ -445,12 +445,12 @@ export default function SpeakPracticePage({
               onClick={() => setShowPinyin(!showPinyin)}
               className="text-xs h-7 gap-1 px-2.5"
             >
-              <Languages className="size-3.5 text-indigo-600" />
+              <Languages className="size-3.5 text-brand-600" />
               {showPinyin ? 'Pinyin: BẬT' : 'Pinyin: TẮT'}
             </Button>
           )}
 
-          <Badge variant="outline" className="font-mono text-xs border-indigo-500/30 text-indigo-600 dark:text-indigo-400">
+          <Badge variant="outline" className="font-mono text-xs border-brand-500/30 text-brand-600 dark:text-brand-400">
             {currentIndex + 1} / {cards.length}
           </Badge>
           <span className="text-xs font-bold text-muted-foreground hidden sm:inline">
@@ -481,7 +481,7 @@ export default function SpeakPracticePage({
             }}
             className={`flex-1 py-2 px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
               targetMode === 'term'
-                ? 'bg-card text-indigo-600 dark:text-indigo-400 shadow-sm border border-border/80'
+                ? 'bg-card text-brand-600 dark:text-brand-400 shadow-sm border border-border/80'
                 : 'text-muted-foreground hover:text-foreground'
             }`}
           >
@@ -544,7 +544,7 @@ export default function SpeakPracticePage({
                 </>
               ) : (
                 <>
-                  <BookOpen className="size-3.5 text-indigo-500" />
+                  <BookOpen className="size-3.5 text-brand-500" />
                   {isZh ? 'Phát âm chữ Hán / Tiếng Trung:' : 'Phát âm từ vựng tiếng Anh:'}
                 </>
               )}
@@ -558,9 +558,9 @@ export default function SpeakPracticePage({
 
                 {/* Dedicated Full Sentence Pinyin Banner */}
                 {getPinyinString(rawSentence) && (
-                  <div className="p-3.5 rounded-2xl bg-indigo-500/10 dark:bg-indigo-950/40 border border-indigo-500/20 max-w-xl mx-auto flex items-center justify-between gap-3 text-left animate-in fade-in">
+                  <div className="p-3.5 rounded-2xl bg-brand-500/10 dark:bg-brand-950/40 border border-brand-500/20 max-w-xl mx-auto flex items-center justify-between gap-3 text-left animate-in fade-in">
                     <div className="flex items-start gap-2 flex-1">
-                      <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5">
+                      <span className="text-xs font-bold text-brand-600 dark:text-brand-400 shrink-0 mt-0.5">
                         🗣️ Pinyin cả câu:
                       </span>
                       <span className="font-mono text-sm sm:text-base font-semibold text-foreground leading-relaxed">
@@ -572,7 +572,7 @@ export default function SpeakPracticePage({
                       variant="ghost"
                       size="sm"
                       onClick={() => handleSpeakSample(rawSentence)}
-                      className="size-8 p-0 shrink-0 text-indigo-600 hover:bg-indigo-500/10 rounded-lg"
+                      className="size-8 p-0 shrink-0 text-brand-600 hover:bg-brand-500/10 rounded-lg"
                       title="Nghe phát âm cả câu"
                     >
                       <Volume2 className="size-4" />
@@ -599,7 +599,7 @@ export default function SpeakPracticePage({
                     {renderAnnotatedText(currentCard.term, { size: 'sm' })}
                   </strong>
                   {getPinyinString(currentCard.term, currentCard.phonetic) && (
-                    <span className="font-mono text-xs text-indigo-600 dark:text-indigo-400 font-semibold mr-1">
+                    <span className="font-mono text-xs text-brand-600 dark:text-brand-400 font-semibold mr-1">
                       ({getPinyinString(currentCard.term, currentCard.phonetic)})
                     </span>
                   )}
@@ -614,7 +614,7 @@ export default function SpeakPracticePage({
 
                 {getPinyinString(currentCard.term, currentCard.phonetic) && (
                   <div className="inline-block">
-                    <span className="text-base sm:text-lg font-mono font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 px-4 py-1.5 rounded-full border border-indigo-500/20 flex items-center gap-2">
+                    <span className="text-base sm:text-lg font-mono font-semibold text-brand-600 dark:text-brand-400 bg-brand-500/10 px-4 py-1.5 rounded-full border border-brand-500/20 flex items-center gap-2">
                       <span>🗣️ {getPinyinString(currentCard.term, currentCard.phonetic)}</span>
                     </span>
                   </div>
@@ -632,7 +632,7 @@ export default function SpeakPracticePage({
                         setTargetMode('sentence')
                         setScoreResult(null)
                       }}
-                      className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline flex items-center justify-center gap-1.5 mx-auto bg-indigo-500/10 py-1.5 px-3 rounded-xl border border-indigo-500/20 font-medium"
+                      className="text-xs text-brand-600 dark:text-brand-400 hover:underline flex items-center justify-center gap-1.5 mx-auto bg-brand-500/10 py-1.5 px-3 rounded-xl border border-brand-500/20 font-medium"
                     >
                       <MessageSquare className="size-3 shrink-0" />
                       <span>VD: {currentCard.example_sentence}</span>
@@ -656,7 +656,7 @@ export default function SpeakPracticePage({
               onClick={() => handleSpeakSample(activeTarget)}
               className="gap-1.5 text-xs font-semibold rounded-xl hover:bg-background"
             >
-              <Volume2 className="size-4 text-indigo-600" /> Nghe phát âm mẫu
+              <Volume2 className="size-4 text-brand-600" /> Nghe phát âm mẫu
             </Button>
           </div>
 
@@ -676,7 +676,7 @@ export default function SpeakPracticePage({
               className={`relative size-24 rounded-full flex items-center justify-center shadow-2xl transition-all duration-300 select-none ${
                 isListening
                   ? 'bg-rose-600 text-white scale-110 ring-8 ring-rose-500/30 shadow-rose-500/50'
-                  : 'bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 text-white hover:scale-105 ring-8 ring-indigo-500/20 shadow-indigo-500/40'
+                  : 'bg-gradient-to-tr from-brand-600 via-purple-600 to-pink-500 text-white hover:scale-105 ring-8 ring-brand-500/20 shadow-brand-500/40'
               }`}
             >
               {isListening ? (
@@ -815,7 +815,7 @@ export default function SpeakPracticePage({
               onClick={handleNextCard}
               className={`gap-1 text-xs ${
                 currentIndex === cards.length - 1
-                  ? 'bg-indigo-600 hover:bg-indigo-700 text-white font-semibold'
+                  ? 'bg-brand-600 hover:bg-brand-700 text-white font-semibold'
                   : ''
               }`}
             >

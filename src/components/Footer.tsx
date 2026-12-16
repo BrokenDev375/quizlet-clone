@@ -1,5 +1,7 @@
 import Link from 'next/link'
-import { Sparkles, Heart } from 'lucide-react'
+import { Heart } from 'lucide-react'
+import { BrandLogo } from '@/components/BrandLogo'
+import { BRAND } from '@/lib/brand'
 
 export function Footer() {
   return (
@@ -8,13 +10,10 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
           <div className="space-y-3">
             <div className="flex items-center gap-2 font-black text-lg text-foreground">
-              <div className="size-7 rounded-lg bg-gradient-to-tr from-indigo-600 to-blue-500 flex items-center justify-center text-white">
-                <Sparkles className="size-4" />
-              </div>
-              <span>Quizlet Clone</span>
+              <BrandLogo compact />
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Nền tảng học tập flashcard trực tuyến thông minh, giúp bạn ghi nhớ nhanh hơn và đạt điểm cao hơn.
+              {BRAND.tagline}
             </p>
           </div>
 
@@ -38,15 +37,15 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="font-semibold text-sm mb-3">Công nghệ</h4>
+            <h4 className="font-semibold text-sm mb-3">Cùng bạn tự học</h4>
             <p className="text-xs text-muted-foreground leading-relaxed mb-3">
-              Xây dựng với Next.js App Router, Tailwind CSS, Supabase Database & Auth, triển khai trên Vercel.
+              Luyện tiếng Trung, tiếng Anh và ôn kiến thức mỗi ngày qua từ vựng, nghe nói và hội thoại.
             </p>
           </div>
         </div>
 
         <div className="pt-8 border-t border-border/40 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
-          <p>© {new Date().getFullYear()} Quizlet Clone. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} {BRAND.name}. All rights reserved.</p>
           <p className="flex items-center gap-1">
             Made with <Heart className="size-3.5 text-rose-500 fill-rose-500" /> for efficient learning
           </p>

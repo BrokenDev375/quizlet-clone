@@ -44,12 +44,12 @@ function ExploreContent() {
     <div className="space-y-8">
       {/* Top Banner */}
       <div className="text-center max-w-2xl mx-auto space-y-3">
-        <div className="inline-flex size-12 rounded-2xl bg-gradient-to-tr from-indigo-600 via-blue-500 to-cyan-400 items-center justify-center text-white shadow-lg shadow-indigo-500/25">
+        <div className="inline-flex size-12 rounded-2xl bg-gradient-to-tr from-brand-600 via-blue-500 to-cyan-400 items-center justify-center text-white shadow-lg shadow-brand-500/25">
           <Compass className="size-6" />
         </div>
         <h1 className="text-3xl sm:text-4xl font-black tracking-tight">Khám phá học phần cộng đồng</h1>
         <p className="text-sm text-muted-foreground">
-          Tìm kiếm và học tập hàng ngàn bộ flashcard chất lượng được chia sẻ từ mọi người
+          Khám phá các bộ thẻ do cộng đồng chia sẻ và chọn chủ đề phù hợp với bạn
         </p>
 
         {/* Search Bar */}
@@ -72,7 +72,7 @@ function ExploreContent() {
             onClick={() => setSelectedCategory(cat)}
             className={`px-4 py-1.5 rounded-full text-xs font-semibold transition ${
               selectedCategory === cat
-                ? 'bg-indigo-600 text-white shadow-sm'
+                ? 'bg-brand-600 text-white shadow-sm'
                 : 'bg-muted/60 text-muted-foreground hover:text-foreground hover:bg-muted'
             }`}
           >
@@ -92,7 +92,7 @@ function ExploreContent() {
 
         {loading ? (
           <div className="py-16 text-center">
-            <div className="inline-block size-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+            <div className="inline-block size-8 border-4 border-brand-600 border-t-transparent rounded-full animate-spin" />
             <p className="mt-4 text-sm text-muted-foreground">Đang tìm kiếm học phần...</p>
           </div>
         ) : sets.length === 0 ? (
@@ -100,7 +100,7 @@ function ExploreContent() {
             <CardContent className="space-y-3">
               <p className="text-muted-foreground">Không tìm thấy học phần phù hợp.</p>
               <Link href="/sets/new">
-                <Button size="sm" className="bg-indigo-600 hover:bg-indigo-700 text-white">
+                <Button size="sm" className="bg-brand-600 hover:bg-brand-700 text-white">
                   Tạo học phần của riêng bạn
                 </Button>
               </Link>
@@ -110,16 +110,16 @@ function ExploreContent() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {sets.map((s) => (
               <Link key={s.id} href={`/sets/${s.id}`} className="group">
-                <Card className="border-border/80 bg-card hover:border-indigo-500/50 hover:shadow-md transition duration-200 h-full flex flex-col justify-between">
+                <Card className="border-border/80 bg-card hover:border-brand-500/50 hover:shadow-md transition duration-200 h-full flex flex-col justify-between">
                   <CardContent className="p-5 space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+                      <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-brand-500/10 text-brand-600 dark:text-brand-400">
                         {s.card_count} thuật ngữ
                       </span>
                     </div>
 
                     <div>
-                      <h3 className="font-bold text-base text-foreground group-hover:text-indigo-600 transition line-clamp-1">
+                      <h3 className="font-bold text-base text-foreground group-hover:text-brand-600 transition line-clamp-1">
                         {s.title}
                       </h3>
                       {s.description && (
@@ -131,7 +131,7 @@ function ExploreContent() {
                   </CardContent>
 
                   <div className="px-5 py-3 border-t border-border/40 flex items-center justify-end text-xs text-muted-foreground">
-                    <span className="text-indigo-600 font-medium group-hover:translate-x-1 transition flex items-center gap-1">
+                    <span className="text-brand-600 font-medium group-hover:translate-x-1 transition flex items-center gap-1">
                       Học ngay <ArrowRight className="size-3.5" />
                     </span>
                   </div>
@@ -150,7 +150,7 @@ export default function ExplorePage() {
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <Suspense fallback={
         <div className="py-16 text-center">
-          <div className="inline-block size-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+          <div className="inline-block size-8 border-4 border-brand-600 border-t-transparent rounded-full animate-spin" />
           <p className="mt-4 text-sm text-muted-foreground">Đang tải trang khám phá...</p>
         </div>
       }>

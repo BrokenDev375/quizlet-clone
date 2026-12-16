@@ -99,7 +99,7 @@ export default function AddSetsToFolderModal({
                   key={s.id}
                   className={`flex items-center justify-between gap-3 p-3.5 rounded-xl border transition ${
                     inFolder
-                      ? 'border-indigo-500/50 bg-indigo-500/5'
+                      ? 'border-brand-500/50 bg-brand-500/5'
                       : 'border-border/80 hover:bg-muted/30'
                   }`}
                 >
@@ -123,8 +123,8 @@ export default function AddSetsToFolderModal({
                     onClick={() => handleToggle(s.id)}
                     className={`shrink-0 gap-1 text-xs ${
                       inFolder
-                        ? 'bg-indigo-600 hover:bg-indigo-700 text-white'
-                        : 'hover:border-indigo-500 hover:text-indigo-600'
+                        ? 'bg-brand-600 hover:bg-brand-700 text-white'
+                        : 'hover:border-brand-500 hover:text-brand-600'
                     }`}
                   >
                     {isBusy ? (
@@ -150,7 +150,7 @@ export default function AddSetsToFolderModal({
           <span className="text-xs text-muted-foreground">
             Đã chọn <span className="font-bold text-foreground">{existingSetIds.size}</span> học phần
           </span>
-          <Button size="sm" onClick={onClose} className="bg-indigo-600 hover:bg-indigo-700 text-white">
+          <Button size="sm" onClick={onClose} className="bg-brand-600 hover:bg-brand-700 text-white">
             Hoàn tất
           </Button>
         </div>

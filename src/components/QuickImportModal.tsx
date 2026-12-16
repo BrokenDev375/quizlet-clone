@@ -3,6 +3,7 @@
 import { useState, useRef, useId } from 'react'
 import * as XLSX from 'xlsx'
 import { pinyin } from 'pinyin-pro'
+import { BRAND } from '@/lib/brand'
 import { Upload, FileSpreadsheet, FileText, Check, X, Download, AlertCircle, Wand2, Sparkles, Info } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -64,7 +65,7 @@ export default function QuickImportModal({
     const ws = XLSX.utils.aoa_to_sheet(sampleData)
     const wb = XLSX.utils.book_new()
     XLSX.utils.book_append_sheet(wb, ws, 'Từ vựng')
-    XLSX.writeFile(wb, 'mau_nhap_the_quizlet.xlsx')
+    XLSX.writeFile(wb, BRAND.importTemplateFilename)
   }
 
   // Chuẩn hoá Pinyin nếu cần
@@ -325,7 +326,7 @@ export default function QuickImportModal({
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border/70 bg-muted/30">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+            <div className="p-2 rounded-xl bg-brand-500/10 text-brand-600 dark:text-brand-400">
               <Sparkles className="size-5" />
             </div>
             <div>
@@ -369,7 +370,7 @@ export default function QuickImportModal({
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
-              <FileText className="size-3.5 text-indigo-600 dark:text-indigo-400" />
+              <FileText className="size-3.5 text-brand-600 dark:text-brand-400" />
               Dán văn bản (Copy & Paste)
             </button>
           </div>
@@ -417,17 +418,17 @@ export default function QuickImportModal({
                 onClick={() => fileInputRef.current?.click()}
                 className={`border-2 border-dashed rounded-2xl p-8 text-center cursor-pointer transition flex flex-col items-center justify-center gap-3 ${
                   isDragging
-                    ? 'border-indigo-500 bg-indigo-500/10'
+                    ? 'border-brand-500 bg-brand-500/10'
                     : file
                     ? 'border-emerald-500/40 bg-emerald-500/5'
-                    : 'border-border/80 hover:border-indigo-500/60 hover:bg-muted/30'
+                    : 'border-border/80 hover:border-brand-500/60 hover:bg-muted/30'
                 }`}
               >
                 <div
                   className={`size-12 rounded-full flex items-center justify-center ${
                     file
                       ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
-                      : 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400'
+                      : 'bg-brand-500/10 text-brand-600 dark:text-brand-400'
                   }`}
                 >
                   {file ? <FileSpreadsheet className="size-6" /> : <Upload className="size-6" />}
@@ -452,7 +453,7 @@ export default function QuickImportModal({
               {/* Format guidance */}
               <div className="rounded-xl border border-border/60 bg-muted/20 p-3.5 text-xs text-muted-foreground space-y-1.5">
                 <div className="flex items-center gap-1.5 font-medium text-foreground">
-                  <Info className="size-3.5 text-indigo-500" />
+                  <Info className="size-3.5 text-brand-500" />
                   Quy ước cột trong file Excel:
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-[11px]">
@@ -495,7 +496,7 @@ export default function QuickImportModal({
                       onClick={() => handleDelimiterChange(d.id as DelimiterType)}
                       className={`px-2.5 py-1 rounded-md border text-xs font-medium transition ${
                         delimiter === d.id
-                          ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                          ? 'bg-brand-600 text-white border-brand-600 shadow-xs'
                           : 'bg-muted/40 hover:bg-muted text-foreground border-border/60'
                       }`}
                     >
@@ -535,7 +536,7 @@ export default function QuickImportModal({
                   onClick={() => handleThreeColChange('phonetic-first')}
                   className={`flex-1 p-2 rounded-lg border text-left transition ${
                     threeColMode === 'phonetic-first'
-                      ? 'border-indigo-500 bg-indigo-500/10 text-foreground font-medium'
+                      ? 'border-brand-500 bg-brand-500/10 text-foreground font-medium'
                       : 'border-border/60 bg-muted/20 text-muted-foreground'
                   }`}
                 >
@@ -547,7 +548,7 @@ export default function QuickImportModal({
                   onClick={() => handleThreeColChange('definition-first')}
                   className={`flex-1 p-2 rounded-lg border text-left transition ${
                     threeColMode === 'definition-first'
-                      ? 'border-indigo-500 bg-indigo-500/10 text-foreground font-medium'
+                      ? 'border-brand-500 bg-brand-500/10 text-foreground font-medium'
                       : 'border-border/60 bg-muted/20 text-muted-foreground'
                   }`}
                 >
@@ -569,10 +570,10 @@ export default function QuickImportModal({
                       if (activeTab === 'excel' && file) handleProcessFile(file)
                       else if (activeTab === 'text') handleParseText(importText, customDelimiter, delimiter)
                     }}
-                    className="rounded border-border text-indigo-600 focus:ring-indigo-500 size-4"
+                    className="rounded border-border text-brand-600 focus:ring-brand-500 size-4"
                   />
                   <span className="text-foreground font-medium flex items-center gap-1">
-                    <Wand2 className="size-3 text-indigo-500" /> Tự động sinh Pinyin cho chữ Hán nếu thiếu
+                    <Wand2 className="size-3 text-brand-500" /> Tự động sinh Pinyin cho chữ Hán nếu thiếu
                   </span>
                 </label>
 
@@ -584,7 +585,7 @@ export default function QuickImportModal({
                       value="append"
                       checked={importMode === 'append'}
                       onChange={() => setImportMode('append')}
-                      className="text-indigo-600 focus:ring-indigo-500 size-3.5"
+                      className="text-brand-600 focus:ring-brand-500 size-3.5"
                     />
                     <span>Thêm vào thẻ hiện tại ({existingCount})</span>
                   </label>
@@ -595,7 +596,7 @@ export default function QuickImportModal({
                       value="replace"
                       checked={importMode === 'replace'}
                       onChange={() => setImportMode('replace')}
-                      className="text-indigo-600 focus:ring-indigo-500 size-3.5"
+                      className="text-brand-600 focus:ring-brand-500 size-3.5"
                     />
                     <span>Thay thế toàn bộ</span>
                   </label>
@@ -644,7 +645,7 @@ export default function QuickImportModal({
                             {idx + 1}
                           </td>
                           <td className="p-2 font-medium text-foreground">{card.term}</td>
-                          <td className="p-2 text-indigo-600 dark:text-indigo-400 font-mono">
+                          <td className="p-2 text-brand-600 dark:text-brand-400 font-mono">
                             {card.phonetic || <span className="text-muted-foreground/50">-</span>}
                           </td>
                           <td className="p-2 text-foreground">{card.definition}</td>
@@ -688,7 +689,7 @@ export default function QuickImportModal({
               size="sm"
               disabled={parsedCards.length === 0}
               onClick={handleConfirmImport}
-              className="gap-1.5 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-medium shadow-md shadow-indigo-500/20"
+              className="gap-1.5 yuban-action text-white font-medium shadow-md shadow-brand-500/20"
             >
               <Sparkles className="size-3.5" />
               Nhập {parsedCards.length > 0 ? `${parsedCards.length} thẻ` : 'vào bộ thẻ'}

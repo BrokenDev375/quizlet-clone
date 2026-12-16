@@ -1,0 +1,201 @@
+/* Revision 4 adds a vivid header. All overrides change color only. */
+:root:not([data-direction=original]) {
+  --page: #fbfffe;
+  --brand: #007a65;
+  --brand-strong: #006652;
+  --tint: #e0fff2;
+  --tint-strong: #baf5df;
+  --brand-gradient: linear-gradient(115deg, #007a65, #0369a1);
+  --title-gradient: linear-gradient(100deg, #007a65 15%, #0369a1 52%, #7c3aed 90%);
+  --brand-glow: #00d6a32b;
+  --hero-colors: radial-gradient(ellipse at 16% 32%, #56edbd38, transparent 52%), radial-gradient(ellipse at 77% 26%, #94bfff3d, transparent 48%), radial-gradient(ellipse at 58% 75%, #d0a6ff29, transparent 48%);
+  --sample-colors: linear-gradient(135deg, #e7fff4, #f2f7ff 65%, #f5edff);
+  --tile-accent: #007a65;
+  --header-gradient: linear-gradient(110deg, #007a65 0%, #075bb8 60%, #6d28d9 100%);
+  --header-ink: #006753;
+}
+:root[data-direction=studio] {
+  --page: #fffdfb;
+  --brand: #c43c30;
+  --brand-strong: #ac2c21;
+  --tint: #fff0e6;
+  --tint-strong: #ffdac5;
+  --brand-gradient: linear-gradient(115deg, #c43c30, #b92a68);
+  --title-gradient: linear-gradient(100deg, #c43c30 12%, #b92a68 58%, #7c3aed 95%);
+  --brand-glow: #ff784d30;
+  --hero-colors: radial-gradient(ellipse at 16% 32%, #ffd1784a, transparent 52%), radial-gradient(ellipse at 77% 26%, #ffb7d53d, transparent 48%), radial-gradient(ellipse at 58% 75%, #c5afff2e, transparent 48%);
+  --sample-colors: linear-gradient(135deg, #fff0df, #fff1f6 65%, #f2edff);
+  --header-gradient: linear-gradient(110deg, #c43c30 0%, #b92a68 60%, #6d28d9 100%);
+  --header-ink: #a22826;
+}
+:root:not([data-direction=original])[data-dark=true] {
+  --page: #101d1b;
+  --brand: #6aefc3;
+  --brand-strong: #a0f8dc;
+  --on-brand: #08382e;
+  --tint: #193f33;
+  --tint-strong: #265e49;
+  --brand-gradient: linear-gradient(115deg, #6aefc3, #8ecaff);
+  --title-gradient: linear-gradient(100deg, #6aefc3 15%, #8ecaff 55%, #d8adff 95%);
+  --hero-colors: radial-gradient(ellipse at 16% 32%, #00dfa82b, transparent 52%), radial-gradient(ellipse at 77% 26%, #588aff2e, transparent 48%), radial-gradient(ellipse at 58% 75%, #b05dff21, transparent 48%);
+  --sample-colors: linear-gradient(135deg, #1b372c, #1d2d3d 65%, #30233d);
+  --header-gradient: linear-gradient(110deg, #075b4e 0%, #153e75 60%, #4c1d95 100%);
+}
+:root[data-direction=studio][data-dark=true] {
+  --page: #21171e;
+  --brand: #ffb49f;
+  --brand-strong: #ffd0bf;
+  --on-brand: #442019;
+  --tint: #4a292c;
+  --tint-strong: #683b3b;
+  --brand-gradient: linear-gradient(115deg, #ffb49f, #f8a9d3);
+  --title-gradient: linear-gradient(100deg, #ffba95 15%, #ffb5d7 55%, #d8adff 95%);
+  --hero-colors: radial-gradient(ellipse at 16% 32%, #ff9f452b, transparent 52%), radial-gradient(ellipse at 77% 26%, #ff5fab2b, transparent 48%), radial-gradient(ellipse at 58% 75%, #a26aff26, transparent 48%);
+  --sample-colors: linear-gradient(135deg, #442b22, #3e2635 65%, #30223e);
+  --header-gradient: linear-gradient(110deg, #8e2929 0%, #832047 60%, #4c1d95 100%);
+}
+:root:not([data-direction=original]) .hero { isolation: isolate; }
+:root:not([data-direction=original]) .hero::before {
+  background: var(--hero-colors);
+  filter: blur(28px);
+}
+:root:not([data-direction=original]) .hero h1 em {
+  background: var(--title-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+:root:not([data-direction=original]) .primary,
+:root:not([data-direction=original]) .closing-line,
+:root:not([data-direction=original]) .progress-track > span {
+  background: var(--brand-gradient);
+}
+:root:not([data-direction=original]) .primary { box-shadow: 0 5px 15px var(--brand-glow); }
+:root:not([data-direction=original]) .primary:hover { filter: brightness(.94); }
+:root:not([data-direction=original]) .sample-card {
+  background: var(--sample-colors);
+  border-color: color-mix(in srgb, var(--brand) 45%, var(--line));
+  box-shadow: 0 18px 38px var(--brand-glow);
+}
+:root:not([data-direction=original]) .sample-middle > strong {
+  background: var(--surface);
+  color: var(--brand);
+  border-color: color-mix(in srgb, var(--brand) 28%, var(--line));
+}
+:root:not([data-direction=original]) .hero-badge {
+  border-color: color-mix(in srgb, var(--brand) 45%, var(--line));
+}
+:root:not([data-direction=original]) .path-card,
+:root:not([data-direction=original]) .stat-card,
+:root:not([data-direction=original]) .mode-tile,
+:root:not([data-direction=original]) .folder-tile,
+:root:not([data-direction=original]) .set-tile {
+  background: linear-gradient(140deg, color-mix(in srgb, var(--tile-accent) 9%, var(--surface)), var(--surface) 85%);
+  border-color: color-mix(in srgb, var(--tile-accent) 33%, var(--line));
+}
+:root:not([data-direction=original]) :is(.path-card,.stat-card,.mode-tile,.folder-tile) .mode-icon {
+  background: var(--tile-accent);
+  color: #fff;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--tile-accent) 20%, transparent);
+}
+:root:not([data-direction=original]) .path-card:nth-child(1),
+:root:not([data-direction=original]) .stat-card:nth-child(1) { --tile-accent: #7c3aed; }
+:root:not([data-direction=original]) .path-card:nth-child(2),
+:root:not([data-direction=original]) .stat-card:nth-child(3),
+:root:not([data-direction=original]) .folder-tile:nth-child(2),
+:root:not([data-direction=original]) .set-tile:nth-child(3) { --tile-accent: #1d4ed8; }
+:root:not([data-direction=original]) .path-card:nth-child(3),
+:root:not([data-direction=original]) .stat-card:nth-child(4),
+:root:not([data-direction=original]) .folder-tile:nth-child(1) { --tile-accent: #047857; }
+:root:not([data-direction=original]) .path-card:nth-child(4),
+:root:not([data-direction=original]) .set-tile:nth-child(2) { --tile-accent: #c2410c; }
+:root:not([data-direction=original]) .stat-card:nth-child(2),
+:root:not([data-direction=original]) .set-tile:nth-child(1) { --tile-accent: #be185d; }
+:root:not([data-direction=original]) .mode-tile:nth-child(1) { --tile-accent: #be123c; }
+:root:not([data-direction=original]) .mode-tile:nth-child(2) { --tile-accent: #7e22ce; }
+:root:not([data-direction=original]) .mode-tile:nth-child(3) { --tile-accent: #6d28d9; }
+:root:not([data-direction=original]) .mode-tile:nth-child(4) { --tile-accent: #0f766e; }
+:root:not([data-direction=original]) .mode-tile:nth-child(5) { --tile-accent: #1d4ed8; }
+:root:not([data-direction=original]) .mode-tile:nth-child(6) { --tile-accent: #047857; }
+:root:not([data-direction=original]) .mode-tile:nth-child(7) { --tile-accent: #0e7490; }
+:root:not([data-direction=original]) .mode-tile:nth-child(8) { --tile-accent: #c2410c; }
+:root:not([data-direction=original]) .mode-tile:nth-child(9) { --tile-accent: #92400e; }
+:root:not([data-direction=original]) .folder-tile[aria-pressed=true] {
+  background: color-mix(in srgb, var(--tile-accent) 15%, var(--surface));
+  border-color: var(--tile-accent);
+}
+:root:not([data-direction=original]) .set-tile > .small-tag {
+  color: var(--tile-accent);
+  background: color-mix(in srgb, var(--tile-accent) 8%, var(--surface));
+  border-color: color-mix(in srgb, var(--tile-accent) 30%, var(--line));
+}
+:root:not([data-direction=original])[data-dark=true] .set-tile > .small-tag {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--tile-accent) 28%, var(--surface));
+}
+:root:not([data-direction=original]) .flashcard {
+  border-color: color-mix(in srgb, var(--brand) 45%, var(--line));
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--brand) 12%, transparent);
+}
+:root:not([data-direction=original]) .resume-banner {
+  background: var(--sample-colors);
+  border-color: color-mix(in srgb, var(--brand) 45%, var(--line));
+}
+
+/* Keep the original 64px navigation row and all existing control positions. */
+:root:not([data-direction=original]) .topbar {
+  background: var(--header-gradient);
+  color: #fff;
+  border-color: #ffffff38;
+  box-shadow: 0 4px 18px var(--brand-glow);
+}
+:root:not([data-direction=original]) .topbar .wordmark,
+:root:not([data-direction=original]) .topbar .wordmark small,
+:root:not([data-direction=original]) .topbar .desktop-nav button,
+:root:not([data-direction=original]) .topbar .menu-button,
+:root:not([data-direction=original]) #mobile-menu button {
+  color: #fff;
+}
+:root:not([data-direction=original]) .topbar .brand-mark rect { fill: #fff; }
+:root:not([data-direction=original]) .topbar .brand-mark path { stroke: var(--header-ink); }
+:root:not([data-direction=original]) .topbar .desktop-nav .selected,
+:root:not([data-direction=original]) .topbar .desktop-nav button:hover,
+:root:not([data-direction=original]) .topbar .header-actions .primary,
+:root:not([data-direction=original]) .topbar .avatar {
+  background: #fff;
+  color: var(--header-ink);
+  border-color: #fff;
+  box-shadow: 0 3px 10px #00000012;
+}
+:root:not([data-direction=original]) .header-search {
+  background: #fff;
+  color: #1e293b;
+  border-color: #fff;
+}
+:root:not([data-direction=original]) .header-search input {
+  color: #1e293b;
+  background: #fff;
+  -webkit-text-fill-color: #1e293b;
+  caret-color: #1e293b;
+}
+:root:not([data-direction=original]) .header-search input::placeholder {
+  color: #526070;
+  opacity: 1;
+  -webkit-text-fill-color: #526070;
+}
+:root:not([data-direction=original]) .header-search .icon { color: #526070; }
+:root:not([data-direction=original]) .topbar .menu-button {
+  background: #00000012;
+  border-color: #ffffff38;
+}
+:root:not([data-direction=original]) #mobile-menu {
+  background: #00000012;
+  border-color: #ffffff38;
+}
+:root:not([data-direction=original]) .topbar button:focus-visible {
+  outline-color: #fff;
+}
+:root:not([data-direction=original]) .header-search input:focus-visible {
+  outline-color: var(--header-ink);
+}
