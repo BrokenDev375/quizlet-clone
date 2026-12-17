@@ -11,7 +11,7 @@ Chạy `npm.cmd run dev -- --hostname 127.0.0.1 -p 3031` từ thư mục web n�
 ## Các phần đã đổi
 
 - Tên Zhenda, biểu tượng Z kèm ngôi sao, phông Nunito có hỗ trợ tiếng Việt. Nền tím nhạt, màu chàm cho thao tác chính, màu san hô cho logo và tai nghe. Người dùng có thể chọn giao diện sáng hoặc tối. Trình duyệt nhớ lựa chọn ở `zhenda-theme`.
-- Hình gấu trúc dựa trên vector Android của dự án. Web đã gắn chữ Z trên tai nghe. Hai tệp minh họa nằm trong `public/zhenda-study.svg` và `public/zhenda-panda.svg`. Các trạng thái cảm xúc và mảng lông mắt mới còn trong kế hoạch.
+- Hình gấu trúc dựa trên vector Android của dự án. Web đã gắn chữ Z trên tai nghe. Hai tệp minh họa nằm trong `public/zhenda-study.svg` và `public/zhenda-panda.svg`. Cả hai dùng `color-scheme: only light` trên thẻ SVG để giữ màu gốc. Khi đổi hình, thử cả chế độ tự làm tối của trình duyệt trên giao diện sáng của web. Kiểm tra mặt gấu vẫn trắng kem, sách vàng và nền trang tối ở trang chủ, đăng nhập, đăng ký và Khám phá. Các trạng thái cảm xúc và mảng lông mắt mới còn trong kế hoạch.
 - Trang chủ cho thử Thẻ ghi nhớ, Học tập, Kiểm tra và Ghép thẻ. Xem `src/components/PracticeModes.tsx`. Khám phá tìm theo tên, lọc số thẻ và sắp xếp theo thời gian, số thẻ hoặc tên. Bộ lọc số thẻ thay nhóm chủ đề cũ vốn chỉ thay đổi trạng thái nút.
 - Điều hướng, đăng nhập, đăng ký, Thư viện, tạo và sửa học phần, trang chi tiết, bộ chọn chín chế độ học và nút đến thẻ đầu tiên đã được chỉnh. Các màn học chuyên sâu kế thừa kiểu chữ, màu và thành phần dùng chung. Giữ API, khóa lưu phiên học và tiến độ cũ.
 
