@@ -4,7 +4,7 @@ import { getErrorMessage } from '@/lib/utils'
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { getViewer, request, RequestError } from '@/lib/api'
 import { createClient, signInWithGoogle } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -14,72 +14,42 @@ import { BRAND } from '@/lib/brand'
 import { Mail, Lock, AlertCircle, ArrowRight, Loader2, Eye, EyeOff } from 'lucide-react'
 
 export default function LoginPage() {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
-  const router = useRouter()
   const supabase = createClient()
 
-  const handleEmailLogin = async (e: React.FormEvent) => {
+  const handleEmailLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    setLoading(true)
-    setErrorMsg(null)
+    if (loading) return
 
-    const cleanEmail = email.trim().toLowerCase()
-    const cleanPassword = password
-
-    if (!cleanEmail || !cleanPassword) {
+    const form = new FormData(e.currentTarget)
+    const email = String(form.get('email') ?? '').trim().toLowerCase()
+    const password = String(form.get('password') ?? '')
+    if (!email || !password) {
       setErrorMsg('Vui lòng nhập đầy đủ email và mật khẩu')
-      setLoading(false)
       return
     }
 
+    setLoading(true)
+    setErrorMsg(null)
     try {
-      // 1. Thử đăng nhập trực tiếp qua Supabase Client SDK (Lưu Session & LocalStorage chuẩn mobile)
-      const { data: clientData, error: clientError } = await supabase.auth.signInWithPassword({
-        email: cleanEmail,
-        password: cleanPassword,
-      })
-
-      if (!clientError && clientData?.session) {
-        // Đăng nhập thành công qua SDK
-        router.push('/dashboard')
-        router.refresh()
+      const result = await request<{ user: { id: string } | null }>(
+        'auth/login', 'POST', { email, password }, undefined, AbortSignal.timeout(15_000),
+      )
+      // Check the cookie on a separate request before opening the protected page.
+      const viewer = await getViewer()
+      if (!viewer || viewer.id !== result.user?.id) {
+        setErrorMsg('Trình duyệt chưa lưu được phiên đăng nhập. Hãy cho phép cookie của Zhenda rồi thử lại.')
+        setLoading(false)
         return
       }
 
-      // 2. Nếu Client SDK bị chặn bởi trình duyệt mobile, gọi Server-Side API fallback
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: cleanEmail, password: cleanPassword }),
-      })
-
-      const result = await res.json()
-
-      if (res.ok && result.session) {
-        // Đồng bộ session vào client SDK
-        try {
-          await supabase.auth.setSession(result.session)
-        } catch {}
-        router.push('/dashboard')
-        router.refresh()
-        return
-      }
-
-      if (result.error || clientError) {
-        const raw = result.error || clientError?.message || ''
-        if (raw.includes('Invalid login credentials') || raw.includes('invalid_grant')) {
-          setErrorMsg('Email hoặc mật khẩu không chính xác. Hãy kiểm tra lại chữ hoa/thường.')
-        } else {
-          setErrorMsg(raw || 'Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.')
-        }
-      }
-    } catch {
-      setErrorMsg('Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng của bạn.')
-    } finally {
+      window.location.replace('/dashboard')
+    } catch (err) {
+      setErrorMsg(err instanceof RequestError
+        ? err.message
+        : 'Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại.')
       setLoading(false)
     }
   }
@@ -152,7 +122,7 @@ export default function LoginPage() {
             </div>
 
             {/* Email / Password Form */}
-            <form onSubmit={handleEmailLogin} className="space-y-3.5">
+            <form method="post" action="/api/auth/login" onSubmit={handleEmailLogin} className="space-y-3.5">
               <div className="space-y-1.5">
                 <label htmlFor="email" className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
                   <Mail className="size-3.5" />
@@ -160,11 +130,10 @@ export default function LoginPage() {
                 </label>
                 <Input
                   id="email"
+                  name="email"
                   autoComplete="email"
                   type="email"
                   placeholder="name@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
                   autoCapitalize="none"
                   autoCorrect="off"
                   spellCheck="false"
@@ -183,11 +152,10 @@ export default function LoginPage() {
                 <div className="relative">
                   <Input
                     id="password"
+                    name="password"
                     autoComplete="current-password"
                     type={showPassword ? 'text' : 'password'}
                     placeholder="••••••••"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
                     autoCapitalize="none"
                     autoCorrect="off"
                     spellCheck="false"

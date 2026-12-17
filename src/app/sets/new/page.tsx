@@ -1,18 +1,15 @@
 'use client'
 
-import type { User as AuthUser } from '@supabase/supabase-js'
-
 import { getErrorMessage } from '@/lib/utils'
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
 import { pinyin } from 'pinyin-pro'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent } from '@/components/ui/card'
-import { request } from '@/lib/api'
+import { getViewer, request } from '@/lib/api'
 import { Folder } from '@/types/database.types'
 import { fetchUserFolders, getFolderColorStyle } from '@/lib/folders/folder-service'
 import { Plus, Trash2, Sparkles, FileSpreadsheet, Globe, Lock, ArrowLeft, Loader2, AlertCircle, Wand2, Folder as FolderIcon, Check } from 'lucide-react'
@@ -39,15 +36,14 @@ export default function NewSetPage() {
   const [importOpen, setImportOpen] = useState(false)
   const [loading, setLoading] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
-  const [user, setUser] = useState<AuthUser | null>(null)
+  const [user, setUser] = useState<{ id: string } | null>(null)
   const [folders, setFolders] = useState<Folder[]>([])
   const [selectedFolderIds, setSelectedFolderIds] = useState<string[]>([])
   const router = useRouter()
-  const supabase = createClient()
 
   useEffect(() => {
     async function checkAuth() {
-      const { data: { user } } = await supabase.auth.getUser()
+      const user = await getViewer()
       if (!user) {
         router.push('/login?next=/sets/new')
       } else {
@@ -63,8 +59,8 @@ export default function NewSetPage() {
         }
       }
     }
-    checkAuth()
-  }, [router, supabase.auth])
+    checkAuth().catch(() => setErrorMsg('Không thể tải tài khoản hoặc thư mục. Vui lòng tải lại trang.'))
+  }, [router])
 
   const toggleFolderSelection = (folderId: string) => {
     setSelectedFolderIds((prev) =>

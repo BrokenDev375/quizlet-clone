@@ -31,6 +31,7 @@ const stub = createServer(async (req, res) => {
   }
   const bearer = req.headers.authorization
   if (url.pathname === '/auth/v1/token' || url.pathname === '/auth/v1/signup') {
+    if (payload.password === 'wrong') return send({ message: 'Invalid login credentials' }, 400)
     if (payload.email === 'confirm@example.com') return send(session.user)
     return send({ ...session, expires_in: 3600, token_type: 'bearer' })
   }
@@ -190,6 +191,18 @@ test('creation keeps a new set private until all cards are saved and cleans up a
   } finally { failCards = false }
 })
 
+test('a missing cookie never authenticates the viewer and a wrong password sets no cookie', async () => {
+  assert.deepEqual(await call('auth/me', 'GET', null, {}), { user: null })
+  const response = await fetch(base + '/api/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'learner@example.com', password: 'wrong' }),
+  })
+  assert.equal(response.status, 400)
+  assert.deepEqual(response.headers.getSetCookie(), [])
+  assert.match((await response.json()).error, /Email hoặc mật khẩu không chính xác/)
+})
+
 test('server login and signup cookies open the library on the configured Supabase project', async () => {
   for (const mode of ['login', 'signup']) {
     const response = await fetch(base + '/api/auth/' + mode, {
@@ -200,6 +213,7 @@ test('server login and signup cookies open the library on the configured Supabas
     assert.equal(response.status, 200)
     const cookie = response.headers.getSetCookie().map(item => item.split(';')[0]).join('; ')
     assert.ok(cookie)
+    assert.deepEqual(await call('auth/me', 'GET', null, { cookie }), { user: { id: owner } })
     await call('sets', 'GET', null, { cookie })
     assert.equal(calls.at(-1).query.get('owner_id'), 'eq.' + owner)
   }

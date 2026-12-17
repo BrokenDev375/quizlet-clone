@@ -3,8 +3,7 @@
 import { useState, useEffect, useMemo, use } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { listSets } from '@/lib/api'
-import { createClient } from '@/lib/supabase/client'
+import { getViewer, listSets } from '@/lib/api'
 import { FlashcardSet, Folder, FolderColor } from '@/types/database.types'
 import {
   fetchFolder,
@@ -50,13 +49,10 @@ export default function FolderDetailPage({ params }: { params: Promise<{ id: str
   const [addSetsModalOpen, setAddSetsModalOpen] = useState(false)
 
   const router = useRouter()
-  const supabase = createClient()
 
   useEffect(() => {
     async function loadFolderData() {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser()
+      const user = await getViewer()
       if (!user) {
         router.push(`/login?next=/folders/${folderId}`)
         return
@@ -69,7 +65,7 @@ export default function FolderDetailPage({ params }: { params: Promise<{ id: str
     }
 
     loadFolderData().catch(() => setFolder(null)).finally(() => setLoading(false))
-  }, [folderId, router, supabase.auth])
+  }, [folderId, router])
 
   const existingSetIds = useMemo(
     () => new Set(folderSets.map((s) => s.id)),

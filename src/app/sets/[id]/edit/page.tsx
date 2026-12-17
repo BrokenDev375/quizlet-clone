@@ -5,13 +5,12 @@ import { getErrorMessage } from '@/lib/utils'
 import { useState, useEffect, use } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/client'
 import { pinyin } from 'pinyin-pro'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent } from '@/components/ui/card'
-import { getSetDetail, request } from '@/lib/api'
+import { getViewer, getSetDetail, request } from '@/lib/api'
 import { Plus, Trash2, Globe, Lock, ArrowLeft, Loader2, AlertCircle, Wand2, FileSpreadsheet } from 'lucide-react'
 import QuickImportModal, { ParsedCardItem } from '@/components/QuickImportModal'
 
@@ -37,11 +36,10 @@ export default function EditSetPage({ params }: { params: Promise<{ id: string }
   const [loading, setLoading] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const router = useRouter()
-  const supabase = createClient()
 
   useEffect(() => {
     async function loadData() {
-      const { data: { user } } = await supabase.auth.getUser()
+      const user = await getViewer()
       if (!user) {
         router.push(`/login?next=/sets/${setId}/edit`)
         return
@@ -69,7 +67,7 @@ export default function EditSetPage({ params }: { params: Promise<{ id: string }
       setErrorMsg('Không thể tải học phần.')
       setInitialLoading(false)
     })
-  }, [setId, router, supabase.auth])
+  }, [setId, router])
 
   const handleAddCard = () => {
     setCards([

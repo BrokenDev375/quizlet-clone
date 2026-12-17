@@ -1,12 +1,9 @@
 'use client'
 
-import type { User as AuthUser } from '@supabase/supabase-js'
-
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { listSets } from '@/lib/api'
-import { createClient } from '@/lib/supabase/client'
+import { getViewer, listSets } from '@/lib/api'
 import { FlashcardSet, Folder, FolderColor } from '@/types/database.types'
 import {
   fetchUserFolders,
@@ -43,7 +40,7 @@ export default function DashboardPage() {
   const [sets, setSets] = useState<FlashcardSet[]>([])
   const [folders, setFolders] = useState<Folder[]>([])
   const [missingFoldersTable, setMissingFoldersTable] = useState(false)
-  const [user, setUser] = useState<AuthUser | null>(null)
+  const [user, setUser] = useState<{ id: string } | null>(null)
   const [loading, setLoading] = useState(true)
 
   // Search & Filter
@@ -56,7 +53,6 @@ export default function DashboardPage() {
   const [assignSetTarget, setAssignSetTarget] = useState<FlashcardSet | null>(null)
 
   const router = useRouter()
-  const supabase = createClient()
 
   const loadFolders = useCallback(
     async () => {
@@ -69,9 +65,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     async function loadUserData() {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser()
+      const user = await getViewer()
       if (!user) {
         router.push('/login?next=/dashboard')
         return
@@ -83,7 +77,7 @@ export default function DashboardPage() {
     }
 
     loadUserData().catch(() => alert("Không thể tải thư viện.")).finally(() => setLoading(false))
-  }, [loadFolders, router, supabase.auth])
+  }, [loadFolders, router])
 
   // Map setId -> list of folders containing it
   const foldersBySetId = useMemo(() => {

@@ -1,14 +1,11 @@
 'use client'
 
-import type { User as AuthUser } from '@supabase/supabase-js'
-
 import type { CSSProperties } from 'react'
 import { useEffect, useEffectEvent, useState, use } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
 import { FlashcardSet, Card as CardType, SetStudySession } from '@/types/database.types'
-import { getSetDetail, request } from '@/lib/api'
+import { getViewer, getSetDetail, request } from '@/lib/api'
 import { getStudySession, saveStudySession, clearStudySession } from '@/lib/quiz/study-session'
 import { canUseStudyShortcut } from '@/lib/quiz/keyboard-shortcuts'
 import AddToFolderModal from '@/components/folders/AddToFolderModal'
@@ -26,16 +23,15 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
   const [currentIndex, setCurrentIndex] = useState(0)
   const [isFlipped, setIsFlipped] = useState(false)
   const [loading, setLoading] = useState(true)
-  const [user, setUser] = useState<AuthUser | null>(null)
+  const [user, setUser] = useState<{ id: string } | null>(null)
   const [isShuffled, setIsShuffled] = useState(false)
   const [savedSession, setSavedSession] = useState<SetStudySession | null>(null)
   const [folderModalOpen, setFolderModalOpen] = useState(false)
   const router = useRouter()
-  const supabase = createClient()
 
   useEffect(() => {
     async function fetchData() {
-      const { data: { user } } = await supabase.auth.getUser()
+      const user = await getViewer()
       setUser(user)
 
       // Fetch Set info
@@ -55,7 +51,7 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
     }
 
     fetchData().catch(() => setLoading(false))
-  }, [setId, supabase.auth])
+  }, [setId])
 
   // Keyboard navigation
 

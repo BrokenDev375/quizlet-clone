@@ -2,9 +2,8 @@
 
 import { useState, useEffect, useEffectEvent, use, useRef } from 'react'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/client'
 import { FlashcardSet, Card as CardType } from '@/types/database.types'
-import { getSetDetail, request } from '@/lib/api'
+import { getViewer, getSetDetail, request } from '@/lib/api'
 import { learnBatch, loadProgress, saveProgress } from '@/lib/quiz/study-api'
 import { enqueueSave, progressKey, saveStudySession, clearStudySession } from '@/lib/quiz/study-session'
 import {
@@ -56,12 +55,11 @@ export default function LearnModePage({
   const [loading, setLoading] = useState(true)
 
   const writtenInputRef = useRef<HTMLInputElement>(null)
-  const supabase = createClient()
 
   // 1. Tải dữ liệu ban đầu và nạp tiến độ học từ Database Supabase + LocalStorage
   useEffect(() => {
     async function loadData() {
-      const { data: { user: currentUser } } = await supabase.auth.getUser()
+      const currentUser = await getViewer()
       setUser(currentUser)
 
       const { set: setData, cards: unpacked } = await getSetDetail(setId)
@@ -126,7 +124,7 @@ export default function LearnModePage({
     }
 
     loadData().catch(() => setLoading(false))
-  }, [setId, supabase.auth])
+  }, [setId])
 
   // Focus input khi chuyển sang câu tự luận hoặc điền chỗ trống
   useEffect(() => {

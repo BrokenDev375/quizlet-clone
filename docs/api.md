@@ -5,6 +5,7 @@ Base URL là origin HTTPS của Next.js hiện có. Gửi JSON với Content-Typ
 ## Phiên đăng nhập
 
 - Web tiếp tục dùng cookie Supabase SSR cùng origin. Android đăng nhập bằng Supabase Auth của cùng dự án. Gửi `Authorization: Bearer <access_token>` cho Next.js. Khi 401, làm mới phiên bằng SDK rồi thử lại một lần. Không gửi refresh token đến các API nghiệp vụ.
+- Web gửi email và mật khẩu một lần qua `POST /api/auth/login`, sau đó gọi `GET /api/auth/me` để xác minh cookie trước khi mở thư viện. API này trả `{ "user": { "id": "..." } }` khi đã xác minh hoặc `{ "user": null }` nếu chưa có phiên. Phản hồi dùng `private, no-store`. Mỗi API nghiệp vụ vẫn tự xác minh quyền truy cập.
 - Nếu có Authorization, server chỉ dùng Bearer. Server xác minh với Auth, truy vấn dưới JWT người dùng và áp dụng RLS. Không truyền owner_id hoặc user_id để chọn người ghi. Header tùy chọn `X-Study-User` cho phép chặn thao tác nếu web đã chuyển tài khoản trong lúc chờ gửi.
 - Khách có thể xem hồ sơ, tìm và học bộ công khai. Cần đăng nhập để truy cập thư viện cá nhân, ghi dữ liệu, đồng bộ và gọi AI. Các API auth cũ và callback dành cho web vẫn được giữ.
 - Lỗi trả `{ "error": "..." }`, có thể kèm `fields`. Mã thường gặp gồm 400 dữ liệu sai, 401 thiếu hoặc hết phiên, 403 từ chối truy cập, 404 không tìm thấy hoặc không đọc được, 409 xung đột, 413 quá lớn, 415 sai kiểu nội dung, 429 quá nhiều yêu cầu, 5xx lỗi dịch vụ.
@@ -53,5 +54,6 @@ Các loại câu hỏi gồm mc_term_to_def, mc_def_to_term, true_false, written
 
 - Chưa có giao dịch SQL cho thao tác lưu nhiều bảng. Khi tạo, bộ mới ở chế độ riêng tư trong lúc ghi và server thử dọn nếu lỗi. Khi sửa, ghi từng lô 500, sau đó mới xóa thẻ bỏ đi. Nếu lỗi giữa các lô, có thể có dữ liệu cập nhật một phần. Đọc lại bản hiện tại trước khi thử lại. Dữ liệu JSON gửi lên tối đa 4 MB, bộ quá lớn cần kiểm tra giới hạn phản hồi của hosting.
 - Tiến độ trên server là trạng thái được ghi gần nhất. testedTypes và dữ liệu chưa đồng bộ vẫn ở thiết bị. Web tách khóa localStorage theo tài khoản và bộ, không tự gán khóa cũ chưa rõ chủ. Chưa có hàng đợi bền vững khi tắt máy. Giới hạn AI theo tiến trình không thay thế quota chung của nhà cung cấp.
+- Khi kiểm tra đăng nhập bằng email, chặn yêu cầu trực tiếp từ trình duyệt đến Supabase và giữ kết nối giữa máy chủ Next.js và Supabase. Kiểm tra tự điền, mở thư viện, tải lại và đọc bộ riêng. Sai mật khẩu, mất mạng hoặc thiếu cookie phải có thông báo trên biểu mẫu.
 - Chạy `npm run test:api` bằng Node 24 trong checkout không chạy next dev. Kiểm thử tạo Next dev và Supabase giả lập cục bộ, không cần khóa production. Chạy `npm run build` để kiểm tra TypeScript và production build.
 - Trước khi triển khai, thử với hai tài khoản trên Supabase staging có RLS thật. Xác nhận bộ riêng tư, tạo và sửa bộ >1.000 thẻ, bảo toàn ID, phiên web và Android, quyền thư mục, đổi tài khoản, reset tiến độ và gọi AI bằng khóa staging. Không chạy lại toàn bộ schema trên database đang hoạt động.
