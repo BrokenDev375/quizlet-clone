@@ -21,8 +21,12 @@ Trong Học tập và Kiểm tra ở trang chủ, đáp án sai có dấu ✕, n
 
 Đã thử trên Chrome với cả hai giao diện cho ba bài học thử, và dùng dữ liệu mô phỏng cho ghép thẻ và câu đúng/sai trong học phần. Xem [trắc nghiệm](screenshots/zhenda/answer-light.png) và [ghép thẻ](screenshots/zhenda/pairs-dark.png).
 
+## Tên miền production
+
+Dùng [zhenda-app.vercel.app](https://zhenda-app.vercel.app) cho web, ảnh chia sẻ và Android từ 0.3.2. Giữ tên miền cũ trong cùng dự án Vercel để các APK đã cài tiếp tục gọi API trực tiếp. Proxy chuyển hướng 308 các trang cũ khi đọc, giữ đường dẫn và truy vấn. Không bật chuyển hướng toàn miền trong Vercel vì sẽ ảnh hưởng tới API và callback. Trình duyệt tách phiên và dữ liệu học cục bộ theo tên miền. Người dùng có thể cần đăng nhập lại.
+
 ## Kiểm chứng và phần còn lại
 
 - ESLint, TypeScript và bản build production đạt. Bốn kiểm thử auth đạt. Bảy nhóm kiểm thử thành phần dùng dữ liệu mô phỏng đạt, gồm đăng nhập, trạng thái Google tắt, thư viện, import Excel và tạo bộ, tiếp tục học, phím tắt và nộp bài.
 - Chrome headless đã chạy bốn bài thử đến hết, kiểm tra mở và đóng hộp thoại bằng bàn phím, chuyển giao diện, tải lại và tìm kiếm qua menu di động. Đã mở một học phần công khai và thử lật thẻ. Trang chủ được kiểm tra khi giảm hiệu ứng, khi đặt cỡ chữ gốc 200% và khi đổi chiều rộng từ 320 tới 1440 px.
-- Phát hành web qua nhánh `main` và Vercel. Sau khi triển khai, đối chiếu [trang công khai](https://quizlet-clone-beta.vercel.app), ảnh chia sẻ, biểu tượng và phản hồi đáp án sai. Kiểm tra đăng nhập với tài khoản production trên thiết bị thật và áp dụng mẫu email cho dịch vụ xác thực là hai việc riêng còn chờ. Không chia sẻ tệp môi trường hay khóa bí mật.
+- Phát hành web qua nhánh `main` và Vercel. Sau khi triển khai, đối chiếu [trang công khai](https://zhenda-app.vercel.app), ảnh chia sẻ, biểu tượng và phản hồi đáp án sai. Kiểm tra đăng nhập với tài khoản production trên thiết bị thật và áp dụng mẫu email cho dịch vụ xác thực là hai việc riêng còn chờ. Không chia sẻ tệp môi trường hay khóa bí mật.

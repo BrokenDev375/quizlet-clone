@@ -34,6 +34,6 @@ Browser access host không hoạt động. Đã thử kiểm tra qua cửa sổ 
 
 ## Phát hành và đối chiếu
 
-Đẩy commit chứa báo cáo này lên `origin/main` để kích hoạt kết nối Vercel hiện có. URL production giữ nguyên: `https://quizlet-clone-beta.vercel.app`.
+Đẩy commit chứa báo cáo này lên `origin/main` để kích hoạt kết nối Vercel hiện có. Địa chỉ hiện tại được ghi trong [tài liệu Zhenda](zhenda-web.md).
 
 Sau khi push, đối chiếu trạng thái Vercel trên đúng SHA, rồi kiểm tra website production cho tên mới, metadata, CSS, tài nguyên thương hiệu và endpoint công khai. Kết quả triển khai thực tế được ghi trong kế hoạch workspace và báo lại trong hội thoại. Không đổi domain/repo/package, cấu hình database, khóa tiến độ hoặc bảng màu thư mục đã lưu.

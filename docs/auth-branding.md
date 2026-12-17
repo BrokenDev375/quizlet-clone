@@ -8,14 +8,18 @@
 
 Các công cụ hiện tại không có phiên quản trị Supabase hoặc Google Cloud. Chưa đọc/đổi được tên người gửi, template email hoặc tên/logo trên màn hình đồng ý Google. Không xem việc đổi chữ trong website là đã đổi các thiết lập này.
 
+## Tên miền Zhenda
+
+Trong Supabase → Authentication → URL Configuration, kiểm tra Site URL là `https://zhenda-app.vercel.app` và thêm `https://zhenda-app.vercel.app/auth/callback` vào Redirect URLs nếu còn thiếu. Giữ các URL hợp lệ đang dùng cho đến khi hoàn tất chuyển đổi. Cấu hình bên ngoài này cần xác minh riêng. Xem [tài liệu Supabase](https://supabase.com/docs/guides/auth/redirect-urls).
+
 ## Google OAuth còn cần cấu hình
 
 1. Trong Google Auth Platform của đúng dự án, đặt tên ứng dụng là **Zhenda**, rà logo và thông tin hỗ trợ đang dùng.
 2. Rà OAuth web client và callback Supabase của dự án hiện tại. Giữ callback Supabase đang dùng; không thay bằng URL website trong trường callback của Google.
-3. Bật Google provider trong Supabase bằng OAuth client đã cấu hình. Rà danh sách redirect URL để website vẫn trở về `https://quizlet-clone-beta.vercel.app/auth/callback`.
+3. Bật Google provider trong Supabase bằng OAuth client đã cấu hình. Rà danh sách redirect URL để website vẫn trở về `https://zhenda-app.vercel.app/auth/callback`.
 4. Đăng nhập thử bằng tài khoản được phép dùng ứng dụng, kiểm tra consent screen, trở lại thư viện, tải lại trang và đăng xuất.
 
-Không thay domain, chính sách xác nhận email hoặc quyền truy cập trong đợt đổi nhận diện này. Theo [hướng dẫn Google OAuth của Supabase](https://supabase.com/docs/guides/auth/social-sign-in/auth-google), tên consent, OAuth client và provider được cấu hình ở các dịch vụ bên ngoài mã website.
+Không thay chính sách xác nhận email hoặc quyền truy cập trong đợt đổi nhận diện này. Theo [hướng dẫn Google OAuth của Supabase](https://supabase.com/docs/guides/auth/social-sign-in/auth-google), tên consent, OAuth client và provider được cấu hình ở các dịch vụ bên ngoài mã website.
 
 ## Email xác thực còn cần duyệt và áp dụng
 

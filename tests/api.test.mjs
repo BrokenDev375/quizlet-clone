@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { createServer } from 'node:http'
+import { createServer, get } from 'node:http'
 import { after, before, test } from 'node:test'
 import next from 'next'
 
@@ -88,6 +88,27 @@ async function call(path, method = 'GET', data, headers = auth, status = 200) {
   assert.match(response.headers.get('cache-control'), /no-store/)
   return JSON.parse(text)
 }
+
+test('legacy web links keep their path and query without redirecting Android or auth callbacks', async () => {
+  const legacy = path => new Promise((resolve, reject) => {
+    get(base + path, { headers: { host: 'quizlet-clone-beta.vercel.app' } }, response => {
+      response.resume()
+      resolve(response)
+    }).on('error', reject)
+  })
+
+  const page = await legacy('/explore?q=hello%20world&sort=new')
+  assert.equal(page.statusCode, 308)
+  const target = new URL(page.headers.location)
+  assert.equal(target.origin, 'https://zhenda-app.vercel.app')
+  assert.equal(target.pathname, '/explore')
+  assert.deepEqual([...target.searchParams], [['q', 'hello world'], ['sort', 'new']])
+  assert.equal((await legacy('/api/sets?scope=public')).statusCode, 200)
+  assert.equal((await legacy('/api/sets')).statusCode, 401)
+  const callback = await legacy('/auth/callback')
+  assert.equal(callback.statusCode, 307)
+  assert.equal(new URL(callback.headers.location, base).pathname, '/login')
+})
 
 test('guest can read public sets, private operations and AI require authentication', async () => {
   const { sets } = await call('sets?scope=public', 'GET', null, {})

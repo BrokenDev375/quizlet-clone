@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   title: { default: `${BRAND.name} - Tự học ngoại ngữ`, template: `%s | ${BRAND.name}` },
   description: BRAND.description,
   applicationName: BRAND.name,
-  metadataBase: new URL('https://quizlet-clone-beta.vercel.app'),
+  metadataBase: new URL(BRAND.website),
   openGraph: { title: BRAND.name, description: BRAND.description, locale: 'vi_VN', type: 'website', images: [{ url: '/zhenda-social.png', width: 1200, height: 630, alt: BRAND.name }] },
   twitter: { card: 'summary_large_image', title: BRAND.name, description: BRAND.description, images: ['/zhenda-social.png'] },
 }

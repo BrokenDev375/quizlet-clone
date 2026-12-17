@@ -4,7 +4,7 @@ import { signInWithGoogle } from '../src/lib/supabase/client.ts'
 
 afterEach(() => mock.restoreAll())
 
-const callback = 'https://quizlet-clone-beta.vercel.app/auth/callback'
+const callback = 'https://zhenda-app.vercel.app/auth/callback'
 
 test('disabled Google provider gives a usable error without navigating away from the email form', async () => {
   mock.method(globalThis, 'fetch', async () => Response.json({ external: { google: false, email: true } }))
