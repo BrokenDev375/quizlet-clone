@@ -203,7 +203,7 @@ export default function FolderDetailPage({ params }: { params: Promise<{ id: str
             <Button
               size="sm"
               onClick={() => setAddSetsModalOpen(true)}
-              className="yuban-action text-white gap-1.5"
+              className="zhenda-action text-white gap-1.5"
             >
               <FolderPlus className="size-4" /> Thêm học phần
             </Button>

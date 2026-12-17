@@ -1,3 +1,23 @@
+# Thương hiệu Zhenda cho web và Android
+
+Ngày 17/12/2026, chủ dự án chọn **Zhenda** làm tên duy nhất. Viết hoa chữ Z và giữ tên trên một dòng. Dùng biểu tượng Z kèm ngôi sao bốn cánh ở góc dưới bên phải. Câu giới thiệu vẫn là “Tự học ngoại ngữ, luôn có bạn đồng hành.”
+
+- Web dùng tím chàm, san hô và các nền pastel. Xem [giao diện và ảnh kiểm thử](zhenda-web.md). Tên, đường nét biểu tượng và tên tệp mẫu Excel nằm trong `src/lib/brand.ts`. Ảnh chia sẻ dùng `public/zhenda-social.png`.
+- Android 0.3.1 dùng cùng biểu tượng, phông Nunito, màu chàm và linh vật gấu trúc. Giữ mã ứng dụng và chữ ký để cập nhật tại chỗ.
+- Tên hiển thị của dịch vụ xác thực cần kiểm tra riêng theo [hướng dẫn cấu hình](auth-branding.md). Chưa xác minh tình trạng tên miền và nhãn hiệu Zhenda.
+
+## Linh vật
+
+Giữ dáng gấu trúc đeo tai nghe san hô và cầm sách vàng. Logo ứng dụng vẫn là chữ Z kèm ngôi sao. Tệp gốc trên Android nằm ở `app/src/main/res/drawable/panda.xml`.
+
+Hướng đã được ủng hộ gồm dấu Z trên tai nghe, mảng lông quanh mắt đặc trưng và bốn biểu cảm vui vẻ, suy nghĩ, động viên, chúc mừng. Bản web trên máy đã có dấu Z trên tai nghe. Android 0.3.1 chưa có dấu này. Mảng lông mắt mới và các biểu cảm vẫn đang chờ thiết kế. “Zhen” là tên gợi ý, chưa chốt. Chưa đối chiếu hình ảnh ngược hoặc xác nhận quyền độc quyền.
+
+---
+
+# Lịch sử nhận diện trước ngày 17/12/2026
+
+Các mẫu và quyết định dưới đây ghi lại phiên bản trước khi đổi tên.
+
 # Thương hiệu Yuban SelfLingo cho web và Android
 
 Chủ dự án đã chọn **Yuban SelfLingo** và hướng **B — san hô → hồng → tím** trong hội thoại ngày 16/12/2026. Quyết định này thay thế danh sách tên nháp phía dưới. Theo phản hồi rằng vòng đầu đổi quá nhiều, bản sửa 2 đã trở về cấu trúc giao diện hiện tại. Bản sửa 3 tăng màu nhấn, icon đa sắc, nền thẻ và gradient. [Bản sửa 4](prototypes/yuban/README.md) thêm header chuyển màu đậm, chữ trắng và các nút/ô tìm kiếm trắng. Hướng B đã được áp dụng vào mã website và chủ dự án đã duyệt phát hành. Kết quả kiểm tra và các phần chưa xác minh nằm trong [báo cáo phát hành](yuban-release-checks.md).

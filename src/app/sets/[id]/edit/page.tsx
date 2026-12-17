@@ -185,7 +185,7 @@ export default function EditSetPage({ params }: { params: Promise<{ id: string }
 
       <form onSubmit={handleSubmit} className="space-y-8">
         {/* Top bar */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-border/80 pb-5">
+        <div className="page-intro editor-intro">
           <div>
             <h1 className="text-2xl font-bold tracking-tight">Chỉnh sửa học phần</h1>
             <p className="text-xs text-muted-foreground">Tự động sinh Pinyin tiếng Trung, hỗ trợ phiên âm IPA và câu ví dụ</p>
@@ -216,7 +216,7 @@ export default function EditSetPage({ params }: { params: Promise<{ id: string }
             <Button
               type="submit"
               disabled={loading}
-              className="yuban-action text-white font-medium shadow-md shadow-brand-500/20"
+              className="zhenda-action text-white font-medium shadow-md shadow-brand-500/20"
             >
               {loading ? <Loader2 className="size-4 animate-spin mr-2" /> : null}
               Lưu thay đổi
@@ -394,7 +394,7 @@ export default function EditSetPage({ params }: { params: Promise<{ id: string }
             type="submit"
             disabled={loading}
             size="lg"
-            className="yuban-action text-white font-semibold shadow-lg shadow-brand-500/25 px-8"
+            className="zhenda-action text-white font-semibold shadow-lg shadow-brand-500/25 px-8"
           >
             {loading ? <Loader2 className="size-4 animate-spin mr-2" /> : null}
             Lưu thay đổi

@@ -187,7 +187,7 @@ export default function DictationModePage({
             <Button
               size="lg"
               onClick={handleRestart}
-              className="gap-2 yuban-action text-white font-semibold shadow-lg shadow-brand-500/25"
+              className="gap-2 zhenda-action text-white font-semibold shadow-lg shadow-brand-500/25"
             >
               <RotateCcw className="size-4" /> Luyện nghe chép lại
             </Button>
@@ -325,7 +325,7 @@ export default function DictationModePage({
                 <Button
                   type="submit"
                   disabled={!userInput.trim()}
-                  className="w-full h-12 text-base font-semibold yuban-action text-white shadow-lg shadow-brand-500/25 rounded-xl"
+                  className="w-full h-12 text-base font-semibold zhenda-action text-white shadow-lg shadow-brand-500/25 rounded-xl"
                 >
                   Kiểm tra đáp án
                 </Button>

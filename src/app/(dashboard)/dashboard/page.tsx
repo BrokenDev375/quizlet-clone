@@ -185,13 +185,13 @@ export default function DashboardPage() {
   const publicSetsCount = sets.filter((s) => s.is_public).length
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div className="wrap library-page space-y-8">
       {/* Header banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/80 pb-6">
+      <div className="page-intro">
         <div>
           <h1 className="text-2xl sm:text-3xl font-black tracking-tight">Thư viện của tôi</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Sắp xếp học phần vào các thư mục để quản lý gọn gàng và ôn tập hiệu quả
+            Quản lý bộ thẻ và thư mục của bạn.
           </p>
         </div>
 
@@ -210,11 +210,8 @@ export default function DashboardPage() {
             </Button>
           )}
 
-          <Link href="/sets/new">
-            <Button className="yuban-action text-white font-medium gap-2 shadow-md shadow-brand-500/20">
-              <Plus className="size-4" />
-              Tạo học phần mới
-            </Button>
+          <Link href="/sets/new" className="z-button primary">
+            <Plus size={19} /> Tạo học phần mới
           </Link>
         </div>
       </div>
@@ -239,7 +236,7 @@ export default function DashboardPage() {
       )}
 
       {/* Stats Summary Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="library-stats grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="border-border/80 bg-card/60">
           <CardContent className="p-4 sm:p-5 flex items-center gap-3.5">
             <div className="size-11 rounded-xl bg-brand-500/10 text-brand-600 flex items-center justify-center shrink-0">
@@ -292,7 +289,7 @@ export default function DashboardPage() {
       {/* Folders Section */}
       {!missingFoldersTable && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap gap-2 items-center justify-between">
             <h2 className="text-xl font-bold tracking-tight flex items-center gap-2">
               <FolderOpen className="size-5 text-brand-600" />
               Thư mục của tôi

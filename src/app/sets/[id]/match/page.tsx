@@ -8,7 +8,7 @@ import { speakMultilingualText } from '@/lib/quiz/sentence-templates'
 import { playSuccessChime, playRetryBeep } from '@/lib/quiz/speech-recognition'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { ArrowLeft, ArrowRight, Languages, RotateCcw, Trophy, Timer, Volume2, VolumeX } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CircleX, Languages, RotateCcw, Trophy, Timer, Volume2, VolumeX } from 'lucide-react'
 
 const PAIRS_PER_STAGE = 6
 
@@ -335,7 +335,7 @@ function MatchGame({ setId }: { setId: string }) {
             if (isSelected && !isWrongMatch) {
               tileStyle = 'border-brand-600 bg-brand-500/10 text-brand-700 dark:text-brand-300 ring-2 ring-brand-500/30 scale-[1.02]'
             } else if (isWrongMatch) {
-              tileStyle = 'border-rose-500 bg-rose-500/15 text-rose-700 dark:text-rose-300 animate-shake'
+              tileStyle = 'relative border-red-600 bg-red-500/15 text-red-700 dark:border-red-400 dark:text-red-300 ring-2 ring-red-500/30 animate-shake'
             }
 
             return (
@@ -346,6 +346,7 @@ function MatchGame({ setId }: { setId: string }) {
                 disabled={isWrong !== null}
                 className={`h-28 p-3.5 rounded-xl border text-sm font-semibold text-center flex flex-col items-center justify-center shadow-xs transition-all duration-200 cursor-pointer select-none leading-snug overflow-hidden text-ellipsis gap-1 ${tileStyle}`}
               >
+                {isWrongMatch && <CircleX className="absolute right-1 top-1 size-5" aria-label="Ghép sai" />}
                 <span>{item.text}</span>
                 {showPinyin && item.phonetic && (
                   <span className="text-[11px] font-mono text-brand-600 dark:text-brand-400 font-normal">

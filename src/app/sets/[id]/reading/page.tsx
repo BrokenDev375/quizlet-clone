@@ -371,7 +371,7 @@ export default function ReadingPage({
           <Button
             size="sm"
             onClick={() => speakMultilingualText(currentPassage.content)}
-            className="text-xs gap-1 yuban-action text-white font-medium shadow-md shadow-brand-500/20"
+            className="text-xs gap-1 zhenda-action text-white font-medium shadow-md shadow-brand-500/20"
           >
             <Volume2 className="size-3.5" /> Nghe
           </Button>
@@ -763,7 +763,7 @@ export default function ReadingPage({
             size="lg"
             onClick={handleSubmitQuiz}
             disabled={Object.keys(selectedAnswers).length < currentPassage.questions.length}
-            className="w-full yuban-action text-white font-bold text-base shadow-lg shadow-brand-500/25 cursor-pointer hover:scale-[1.01] transition-transform"
+            className="w-full zhenda-action text-white font-bold text-base shadow-lg shadow-brand-500/25 cursor-pointer hover:scale-[1.01] transition-transform"
           >
             Nộp bài & Kiểm tra đáp án
           </Button>

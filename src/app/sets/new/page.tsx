@@ -180,13 +180,13 @@ export default function NewSetPage() {
     <div className="container max-w-4xl mx-auto py-8 px-4">
       <form onSubmit={handleSubmit} className="space-y-8">
         {/* Top bar */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-border/80 pb-5">
+        <div className="page-intro editor-intro">
           <div className="flex items-center gap-3">
             <Button
               type="button"
               variant="ghost"
               size="icon"
-              onClick={() => router.back()}
+              aria-label="Quay lại" onClick={() => router.back()}
               className="rounded-full size-9"
             >
               <ArrowLeft className="size-5" />
@@ -222,7 +222,7 @@ export default function NewSetPage() {
             <Button
               type="submit"
               disabled={loading}
-              className="gap-1.5 yuban-action text-white font-medium text-xs flex-1 sm:flex-initial"
+              className="gap-1.5 zhenda-action text-white font-medium text-xs flex-1 sm:flex-initial"
             >
               {loading ? (
                 <Loader2 className="size-3.5 animate-spin" />
@@ -434,7 +434,7 @@ export default function NewSetPage() {
             type="submit"
             disabled={loading}
             size="lg"
-            className="yuban-action text-white font-semibold shadow-lg shadow-brand-500/25 px-8"
+            className="zhenda-action text-white font-semibold shadow-lg shadow-brand-500/25 px-8"
           >
             {loading ? <Loader2 className="size-4 animate-spin mr-2" /> : null}
             Hoàn tất & Tạo học phần

@@ -304,7 +304,7 @@ export default function TestModePage({
             <Button
               size="lg"
               onClick={handleStartTest}
-              className="w-full h-12 text-base font-semibold yuban-action text-white shadow-xl shadow-brand-500/25 gap-2"
+              className="w-full h-12 text-base font-semibold zhenda-action text-white shadow-xl shadow-brand-500/25 gap-2"
             >
               <Sparkles className="size-5" /> Bắt đầu làm bài thi ({Math.min(questionCount, maxUniqueQuestions)} câu không trùng)
             </Button>
@@ -361,7 +361,7 @@ export default function TestModePage({
             <Button
               size="lg"
               onClick={handleStartTest}
-              className="gap-2 yuban-action text-white shadow-md shadow-brand-500/20"
+              className="gap-2 zhenda-action text-white shadow-md shadow-brand-500/20"
             >
               <RotateCcw className="size-4" /> Làm lại đề này
             </Button>
@@ -521,7 +521,7 @@ export default function TestModePage({
           <Button
             size="sm"
             onClick={handleSubmitTest}
-            className="h-8 text-xs font-semibold yuban-action text-white shadow-md shadow-brand-500/20"
+            className="h-8 text-xs font-semibold zhenda-action text-white shadow-md shadow-brand-500/20"
           >
             Nộp bài thi
           </Button>

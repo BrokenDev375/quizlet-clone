@@ -9,7 +9,7 @@ import { createClient, signInWithGoogle } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
-import { BrandMark } from '@/components/BrandLogo'
+import Image from 'next/image'
 import { BRAND } from '@/lib/brand'
 import { Mail, Lock, AlertCircle, ArrowRight, Loader2, Eye, EyeOff } from 'lucide-react'
 
@@ -97,24 +97,21 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-10rem)] flex items-center justify-center p-4">
-      <div className="w-full max-w-md space-y-6">
-        {/* Header Icon */}
-        <div className="text-center space-y-2">
-          <BrandMark className="inline-flex size-12" />
-          <h1 className="text-2xl font-bold tracking-tight">Chào mừng bạn trở lại!</h1>
-          <p className="text-sm text-muted-foreground">Đăng nhập để tiếp tục hành trình học tập của bạn</p>
-        </div>
-
-        <Card className="border-border/80 shadow-xl shadow-brand-500/5 bg-card/60 backdrop-blur-sm">
+    <div className="auth-page wrap">
+      <div className="auth-art">
+        <Image width={640} height={480} src="/zhenda-study.svg" alt="" loading="eager" unoptimized />
+        <p>Chào mừng bạn trở lại!</p>
+      </div>
+      <div className="auth-form">
+        <Card>
           <CardHeader className="space-y-1 pb-4">
-            <CardTitle className="text-xl">Đăng nhập</CardTitle>
-            <CardDescription>Nhập thông tin tài khoản {BRAND.shortName} của bạn</CardDescription>
+            <CardTitle><h1>Đăng nhập</h1></CardTitle>
+            <CardDescription>Tiếp tục học cùng {BRAND.name}.</CardDescription>
           </CardHeader>
 
           <CardContent className="space-y-4">
             {errorMsg && (
-              <div className="p-3 text-sm rounded-lg bg-destructive/10 border border-destructive/20 text-destructive flex items-center gap-2">
+              <div role="alert" className="p-3 text-sm rounded-lg bg-destructive/10 border border-destructive/20 text-destructive flex items-center gap-2">
                 <AlertCircle className="size-4 shrink-0" />
                 <span>{errorMsg}</span>
               </div>
@@ -157,11 +154,13 @@ export default function LoginPage() {
             {/* Email / Password Form */}
             <form onSubmit={handleEmailLogin} className="space-y-3.5">
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+                <label htmlFor="email" className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
                   <Mail className="size-3.5" />
                   Email
                 </label>
                 <Input
+                  id="email"
+                  autoComplete="email"
                   type="email"
                   placeholder="name@example.com"
                   value={email}
@@ -177,12 +176,14 @@ export default function LoginPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+                <label htmlFor="password" className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
                   <Lock className="size-3.5" />
                   Mật khẩu
                 </label>
                 <div className="relative">
                   <Input
+                    id="password"
+                    autoComplete="current-password"
                     type={showPassword ? 'text' : 'password'}
                     placeholder="••••••••"
                     value={password}
@@ -197,8 +198,8 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1"
-                    tabIndex={-1}
+                    className="icon-button absolute right-0 top-1/2 -translate-y-1/2"
+                    aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                   >
                     {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                   </button>
@@ -208,7 +209,7 @@ export default function LoginPage() {
               <Button
                 type="submit"
                 disabled={loading}
-                className="w-full h-10 yuban-action text-white font-medium shadow-md shadow-brand-500/20"
+                className="w-full h-10 zhenda-action text-white font-medium shadow-md shadow-brand-500/20"
               >
                 {loading ? (
                   <Loader2 className="size-4 animate-spin" />

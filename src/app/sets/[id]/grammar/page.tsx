@@ -563,7 +563,7 @@ export default function GrammarPage({
                   type="button"
                   onClick={handleCheckAnswer}
                   disabled={selectedTokens.length === 0}
-                  className="w-full h-12 rounded-2xl yuban-action text-white font-bold text-base shadow-lg shadow-brand-500/25 hover:scale-[1.02] transition-all"
+                  className="w-full h-12 rounded-2xl zhenda-action text-white font-bold text-base shadow-lg shadow-brand-500/25 hover:scale-[1.02] transition-all"
                 >
                   Kiểm tra câu
                 </Button>

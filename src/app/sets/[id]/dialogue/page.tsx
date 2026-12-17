@@ -175,7 +175,7 @@ export default function DialoguePage({
           <Button
             size="sm"
             onClick={handlePlayAll}
-            className="text-xs gap-1.5 yuban-action text-white font-medium shadow-md shadow-brand-500/20"
+            className="text-xs gap-1.5 zhenda-action text-white font-medium shadow-md shadow-brand-500/20"
           >
             <Play className="size-3.5" /> Nghe toàn bộ
           </Button>

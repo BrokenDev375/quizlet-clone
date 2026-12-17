@@ -689,7 +689,7 @@ export default function QuickImportModal({
               size="sm"
               disabled={parsedCards.length === 0}
               onClick={handleConfirmImport}
-              className="gap-1.5 yuban-action text-white font-medium shadow-md shadow-brand-500/20"
+              className="gap-1.5 zhenda-action text-white font-medium shadow-md shadow-brand-500/20"
             >
               <Sparkles className="size-3.5" />
               Nhập {parsedCards.length > 0 ? `${parsedCards.length} thẻ` : 'vào bộ thẻ'}

@@ -426,7 +426,7 @@ export default function LearnModePage({
               href={`/sets/${setId}/test`}
               className={buttonVariants({
                 size: 'lg',
-                className: 'gap-2 yuban-action text-white shadow-lg shadow-brand-500/20',
+                className: 'gap-2 zhenda-action text-white shadow-lg shadow-brand-500/20',
               })}
             >
               <Sparkles className="size-4" /> Làm bài kiểm tra (Test Mode)
@@ -497,7 +497,7 @@ export default function LearnModePage({
             <Button
               size="lg"
               onClick={startNextRound}
-              className="w-full h-12 text-base font-semibold yuban-action text-white shadow-lg shadow-brand-500/25 gap-2"
+              className="w-full h-12 text-base font-semibold zhenda-action text-white shadow-lg shadow-brand-500/25 gap-2"
             >
               Tiếp tục Vòng {roundNumber + 1} <ArrowRight className="size-5" />
             </Button>
@@ -816,9 +816,15 @@ export default function LearnModePage({
                     className={`h-16 rounded-2xl border text-center font-bold text-lg transition-all duration-200 flex items-center justify-center gap-3 cursor-pointer disabled:cursor-default ${btnStyle}`}
                   >
                     <span>{btn.label}</span>
-                    <span className="text-xs px-2 py-0.5 rounded bg-muted text-muted-foreground border border-border">
-                      {btn.shortcut}
-                    </span>
+                    {isAnswered ? (
+                      btn.value === currentQ.targetAnswer
+                        ? <CheckCircle2 className="size-5 shrink-0" aria-label="Đáp án đúng" />
+                        : btn.value === selectedAnswer && <XCircle className="size-5 shrink-0 text-destructive" aria-label="Đáp án sai" />
+                    ) : (
+                      <span className="text-xs px-2 py-0.5 rounded bg-muted text-muted-foreground border border-border">
+                        {btn.shortcut}
+                      </span>
+                    )}
                   </button>
                 )
               })}
@@ -860,7 +866,7 @@ export default function LearnModePage({
                   <Button
                     type="submit"
                     disabled={!writtenInput.trim()}
-                    className="h-10 px-6 yuban-action text-white font-medium"
+                    className="h-10 px-6 zhenda-action text-white font-medium"
                   >
                     Kiểm tra
                   </Button>
@@ -923,7 +929,7 @@ export default function LearnModePage({
                   <Button
                     type="submit"
                     disabled={!writtenInput.trim()}
-                    className="h-11 px-8 text-base font-semibold yuban-action text-white shadow-lg shadow-brand-500/25"
+                    className="h-11 px-8 text-base font-semibold zhenda-action text-white shadow-lg shadow-brand-500/25"
                   >
                     Kiểm tra đáp án
                   </Button>

@@ -160,15 +160,15 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
   const progressPercent = cards.length > 0 ? ((currentIndex + 1) / cards.length) * 100 : 0
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div className="wrap study-page space-y-8">
       {/* Top Breadcrumb & Metadata */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="page-intro">
         <div>
           <Link href="/explore" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-2 transition">
             <ArrowLeft className="size-4" />
             Tất cả học phần
           </Link>
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight">{set.title}</h1>
             {set.is_public ? (
               <Badge variant="secondary" className="gap-1 text-xs">
@@ -180,7 +180,14 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
               </Badge>
             )}
           </div>
-          {set.description && (
+          <div className="set-meta">
+              <span>{cards.length} thẻ</span>
+              {set.profiles?.username && <Link href={`/profile/${set.profiles.username}`}>
+                {set.profiles.full_name || set.profiles.username}
+              </Link>}
+              {cards.length > 0 && <a className="z-button primary" href="#flashcard-arena">Học bằng thẻ <ChevronRight size={18} /></a>}
+            </div>
+            {set.description && (
             <p className="text-sm text-muted-foreground mt-1.5 max-w-2xl">{set.description}</p>
           )}
         </div>
@@ -203,7 +210,7 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
                     <Edit3 className="size-4" /> Sửa
                   </Button>
                 </Link>
-                <Button variant="outline" size="sm" onClick={handleDeleteSet} className="text-destructive hover:bg-destructive/10">
+                <Button variant="outline" size="sm" aria-label="Xóa học phần" onClick={handleDeleteSet} className="text-destructive hover:bg-destructive/10">
                   <Trash2 className="size-4" />
                 </Button>
               </>
@@ -214,7 +221,7 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
 
       {/* Resume Learning Hero Banner */}
       {savedSession && savedSession.last_card_index > 0 && (
-        <div className="p-4 rounded-2xl yuban-resume border border-brand-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-md animate-in fade-in">
+        <div className="p-4 rounded-2xl zhenda-resume border border-brand-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-md animate-in fade-in">
           <div className="flex items-center gap-3">
             <div className="size-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0 shadow-md">
               <Sparkles className="size-5" />
@@ -239,7 +246,7 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
               onClick={() => {
                 if (savedSession.last_mode === 'flashcard') {
                   setCurrentIndex(Math.min(savedSession.last_card_index, cards.length - 1))
-                  document.getElementById('flashcard-arena')?.scrollIntoView({ behavior: 'smooth' })
+                  document.getElementById('flashcard-arena')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
                 } else {
                   router.push(`/sets/${setId}/${savedSession.last_mode}`)
                 }
@@ -270,25 +277,25 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
         </div>
       )}
 
-      {/* OpenQuiz Style Skill Learning Modes Navigation Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-3">
+      <h2 className="text-2xl font-black tracking-tight mb-4">Chọn cách học</h2>
+      <div className="study-options grid grid-cols-2 sm:grid-cols-3 gap-3">
         {/* 1. Speaking */}
         <Link href={`/sets/${setId}/speak`} className="group">
-          <div style={{ '--mode-color': '#be123c' } as CSSProperties} className="yuban-mode-tile p-3.5 rounded-2xl border border-border/80 bg-card hover:border-rose-500/50 hover:bg-rose-50/20 dark:hover:bg-rose-950/20 flex items-center gap-3 transition shadow-xs">
-            <div className="yuban-mode-icon size-10 rounded-xl flex items-center justify-center shrink-0 transition">
+          <div style={{ '--mode-color': '#be123c' } as CSSProperties} className="zhenda-mode-tile p-3.5 rounded-2xl border border-border/80 bg-card hover:border-rose-500/50 hover:bg-rose-50/20 dark:hover:bg-rose-950/20 flex items-center gap-3 transition shadow-xs">
+            <div className="zhenda-mode-icon size-10 rounded-xl flex items-center justify-center shrink-0 transition">
               <Mic className="size-5" />
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-bold truncate">Speaking</p>
-              <p className="text-xs text-muted-foreground truncate">Luyện nói AI</p>
+              <p className="text-sm font-bold truncate">Luyện nói</p>
+              <p className="text-xs text-muted-foreground truncate">Luyện phát âm</p>
             </div>
           </div>
         </Link>
 
         {/* 2. Hội thoại */}
         <Link href={`/sets/${setId}/dialogue`} className="group">
-          <div style={{ '--mode-color': '#7e22ce' } as CSSProperties} className="yuban-mode-tile p-3.5 rounded-2xl border border-border/80 bg-card hover:border-purple-500/50 hover:bg-purple-50/20 dark:hover:bg-purple-950/20 flex items-center gap-3 transition shadow-xs">
-            <div className="yuban-mode-icon size-10 rounded-xl flex items-center justify-center shrink-0 transition">
+          <div style={{ '--mode-color': '#7e22ce' } as CSSProperties} className="zhenda-mode-tile p-3.5 rounded-2xl border border-border/80 bg-card hover:border-purple-500/50 hover:bg-purple-50/20 dark:hover:bg-purple-950/20 flex items-center gap-3 transition shadow-xs">
+            <div className="zhenda-mode-icon size-10 rounded-xl flex items-center justify-center shrink-0 transition">
               <MessageSquare className="size-5" />
             </div>
             <div className="min-w-0">
@@ -300,8 +307,8 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
 
         {/* 3. Ngữ pháp */}
         <Link href={`/sets/${setId}/grammar`} className="group">
-          <div style={{ '--mode-color': '#4338ca' } as CSSProperties} className="yuban-mode-tile p-3.5 rounded-2xl border border-border/80 bg-card hover:border-brand-500/50 hover:bg-brand-50/20 dark:hover:bg-brand-950/20 flex items-center gap-3 transition shadow-xs">
-            <div className="yuban-mode-icon size-10 rounded-xl flex items-center justify-center shrink-0 transition">
+          <div style={{ '--mode-color': '#4338ca' } as CSSProperties} className="zhenda-mode-tile p-3.5 rounded-2xl border border-border/80 bg-card hover:border-brand-500/50 hover:bg-brand-50/20 dark:hover:bg-brand-950/20 flex items-center gap-3 transition shadow-xs">
+            <div className="zhenda-mode-icon size-10 rounded-xl flex items-center justify-center shrink-0 transition">
               <BookMarked className="size-5" />
             </div>
             <div className="min-w-0">
@@ -313,8 +320,8 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
 
         {/* 4. Đọc hiểu */}
         <Link href={`/sets/${setId}/reading`} className="group">
-          <div style={{ '--mode-color': '#0f766e' } as CSSProperties} className="yuban-mode-tile p-3.5 rounded-2xl border border-border/80 bg-card hover:border-teal-500/50 hover:bg-teal-50/20 dark:hover:bg-teal-950/20 flex items-center gap-3 transition shadow-xs">
-            <div className="yuban-mode-icon size-10 rounded-xl flex items-center justify-center shrink-0 transition">
+          <div style={{ '--mode-color': '#0f766e' } as CSSProperties} className="zhenda-mode-tile p-3.5 rounded-2xl border border-border/80 bg-card hover:border-teal-500/50 hover:bg-teal-50/20 dark:hover:bg-teal-950/20 flex items-center gap-3 transition shadow-xs">
+            <div className="zhenda-mode-icon size-10 rounded-xl flex items-center justify-center shrink-0 transition">
               <BookOpenText className="size-5" />
             </div>
             <div className="min-w-0">
@@ -326,8 +333,8 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
 
         {/* 5. Chế độ Học */}
         <Link href={`/sets/${setId}/learn`} className="group">
-          <div style={{ '--mode-color': '#1d4ed8' } as CSSProperties} className="yuban-mode-tile p-3.5 rounded-xl border border-border/80 bg-card hover:border-blue-500/50 hover:bg-blue-50/20 dark:hover:bg-blue-950/20 flex items-center gap-3 transition shadow-xs">
-            <div className="yuban-mode-icon size-10 rounded-xl flex items-center justify-center shrink-0 transition">
+          <div style={{ '--mode-color': '#1d4ed8' } as CSSProperties} className="zhenda-mode-tile p-3.5 rounded-xl border border-border/80 bg-card hover:border-blue-500/50 hover:bg-blue-50/20 dark:hover:bg-blue-950/20 flex items-center gap-3 transition shadow-xs">
+            <div className="zhenda-mode-icon size-10 rounded-xl flex items-center justify-center shrink-0 transition">
               <Brain className="size-5" />
             </div>
             <div className="min-w-0">
@@ -339,8 +346,8 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
 
         {/* 6. Kiểm tra */}
         <Link href={`/sets/${setId}/test`} className="group">
-          <div style={{ '--mode-color': '#047857' } as CSSProperties} className="yuban-mode-tile p-3.5 rounded-2xl border border-border/80 bg-card hover:border-emerald-500/50 hover:bg-emerald-50/20 dark:hover:bg-emerald-950/20 flex items-center gap-3 transition shadow-xs">
-            <div className="yuban-mode-icon size-10 rounded-xl flex items-center justify-center shrink-0 transition">
+          <div style={{ '--mode-color': '#047857' } as CSSProperties} className="zhenda-mode-tile p-3.5 rounded-2xl border border-border/80 bg-card hover:border-emerald-500/50 hover:bg-emerald-50/20 dark:hover:bg-emerald-950/20 flex items-center gap-3 transition shadow-xs">
+            <div className="zhenda-mode-icon size-10 rounded-xl flex items-center justify-center shrink-0 transition">
               <FileCheck2 className="size-5" />
             </div>
             <div className="min-w-0">
@@ -352,12 +359,12 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
 
         {/* 7. Nghe Chép */}
         <Link href={`/sets/${setId}/dictation`} className="group">
-          <div style={{ '--mode-color': '#0e7490' } as CSSProperties} className="yuban-mode-tile p-3.5 rounded-2xl border border-border/80 bg-card hover:border-cyan-500/50 hover:bg-cyan-50/20 dark:hover:bg-cyan-950/20 flex items-center gap-3 transition shadow-xs">
-            <div className="yuban-mode-icon size-10 rounded-xl flex items-center justify-center shrink-0 transition">
+          <div style={{ '--mode-color': '#0e7490' } as CSSProperties} className="zhenda-mode-tile p-3.5 rounded-2xl border border-border/80 bg-card hover:border-cyan-500/50 hover:bg-cyan-50/20 dark:hover:bg-cyan-950/20 flex items-center gap-3 transition shadow-xs">
+            <div className="zhenda-mode-icon size-10 rounded-xl flex items-center justify-center shrink-0 transition">
               <Headphones className="size-5" />
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-bold truncate">Nghe Chép</p>
+              <p className="text-sm font-bold truncate">Nghe chép</p>
               <p className="text-xs text-muted-foreground truncate">Luyện chính tả</p>
             </div>
           </div>
@@ -365,8 +372,8 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
 
         {/* 8. Ghép thẻ */}
         <Link href={`/sets/${setId}/match`} className="group">
-          <div style={{ '--mode-color': '#c2410c' } as CSSProperties} className="yuban-mode-tile p-3.5 rounded-2xl border border-border/80 bg-card hover:border-orange-500/50 hover:bg-orange-50/20 dark:hover:bg-orange-950/20 flex items-center gap-3 transition shadow-xs">
-            <div className="yuban-mode-icon size-10 rounded-xl flex items-center justify-center shrink-0 transition">
+          <div style={{ '--mode-color': '#c2410c' } as CSSProperties} className="zhenda-mode-tile p-3.5 rounded-2xl border border-border/80 bg-card hover:border-orange-500/50 hover:bg-orange-50/20 dark:hover:bg-orange-950/20 flex items-center gap-3 transition shadow-xs">
+            <div className="zhenda-mode-icon size-10 rounded-xl flex items-center justify-center shrink-0 transition">
               <Gamepad2 className="size-5" />
             </div>
             <div className="min-w-0">
@@ -378,8 +385,8 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
 
         {/* 9. Dịch câu AI */}
         <Link href={`/sets/${setId}/translate`} className="group">
-          <div style={{ '--mode-color': '#b45309' } as CSSProperties} className="yuban-mode-tile p-3.5 rounded-2xl border border-border/80 bg-card hover:border-amber-500/50 hover:bg-amber-50/20 dark:hover:bg-amber-950/20 flex items-center gap-3 transition shadow-xs">
-            <div className="yuban-mode-icon size-10 rounded-xl flex items-center justify-center shrink-0 transition">
+          <div style={{ '--mode-color': '#b45309' } as CSSProperties} className="zhenda-mode-tile p-3.5 rounded-2xl border border-border/80 bg-card hover:border-amber-500/50 hover:bg-amber-50/20 dark:hover:bg-amber-950/20 flex items-center gap-3 transition shadow-xs">
+            <div className="zhenda-mode-icon size-10 rounded-xl flex items-center justify-center shrink-0 transition">
               <Languages className="size-5" />
             </div>
             <div className="min-w-0">
@@ -392,7 +399,7 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
 
       {/* 3D Flashcard Player */}
       {cards.length > 0 ? (
-        <div className="space-y-4">
+        <div id="flashcard-arena" className="space-y-4">
           <div className="perspective-1000 w-full min-h-[340px] sm:min-h-[380px]">
             <div
               onClick={() => setIsFlipped(!isFlipped)}
@@ -412,7 +419,7 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
                   <span className="font-semibold uppercase tracking-wider">Thuật ngữ</span>
                   <button
-                    onClick={(e) => handleSpeak(currentCard.term, e)}
+                    tabIndex={isFlipped ? -1 : 0} onClick={(e) => handleSpeak(currentCard.term, e)}
                     className="p-2 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground transition"
                     title="Phát âm"
                   >
@@ -447,7 +454,7 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
                 <div className="flex items-center justify-between text-xs text-brand-600 dark:text-brand-400">
                   <span className="font-semibold uppercase tracking-wider">Định nghĩa</span>
                   <button
-                    onClick={(e) => handleSpeak(currentCard.definition, e)}
+                    tabIndex={isFlipped ? 0 : -1} onClick={(e) => handleSpeak(currentCard.definition, e)}
                     className="p-2 rounded-full hover:bg-brand-100 dark:hover:bg-brand-950/60 text-brand-600 dark:text-brand-400 transition"
                     title="Phát âm"
                   >
@@ -493,7 +500,7 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
               <Button
                 variant="outline"
                 size="icon"
-                onClick={handlePrev}
+                aria-label="Thẻ trước" onClick={handlePrev}
                 disabled={currentIndex === 0}
                 className="rounded-full size-10"
               >
@@ -507,7 +514,7 @@ export default function SetDetailPage({ params }: { params: Promise<{ id: string
               <Button
                 variant="outline"
                 size="icon"
-                onClick={handleNext}
+                aria-label="Thẻ tiếp theo" onClick={handleNext}
                 disabled={currentIndex === cards.length - 1}
                 className="rounded-full size-10"
               >

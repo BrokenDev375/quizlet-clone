@@ -5,22 +5,22 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --color-brand-50: #fff5f0;
-  --color-brand-100: #ffe6dc;
-  --color-brand-200: #ffcebd;
-  --color-brand-300: #ffa78d;
-  --color-brand-400: #f77660;
-  --color-brand-500: #d24635;
-  --color-brand-600: #c43c30;
-  --color-brand-700: #aa2d24;
-  --color-brand-800: #8a2525;
-  --color-brand-900: #702626;
-  --color-brand-950: #421516;
+  --color-brand-50: #f4f2ff;
+  --color-brand-100: #e9e5ff;
+  --color-brand-200: #d8d0ff;
+  --color-brand-300: #b9adff;
+  --color-brand-400: #a99afc;
+  --color-brand-500: #7359ec;
+  --color-brand-600: #5841d8;
+  --color-brand-700: #4731be;
+  --color-brand-800: #3c2c99;
+  --color-brand-900: #322777;
+  --color-brand-950: #211950;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
+  --font-sans: var(--font-nunito);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-nunito);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -60,28 +60,25 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: #c43c30;
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: #c43c30;
-  --brand-gradient: linear-gradient(115deg, #c43c30, #b92a68);
-  --brand-title-gradient: linear-gradient(100deg, #c43c30, #b92a68 58%, #7c3aed);
-  --brand-header-gradient: linear-gradient(110deg, #c43c30, #b92a68 60%, #6d28d9);
-  --brand-header-ink: #a22826;
+  --background: #f8f9ff;
+  --foreground: #201d43;
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: #5740d9;
+  --primary-foreground: #fff;
+  --secondary: #e9e6ff;
+  --secondary-foreground: #392287;
+  --muted: #f0f1fa;
+  --muted-foreground: #5d607a;
+  --accent: #eeecff;
+  --accent-foreground: #372779;
+  --destructive: #b8173d;
+  --border: #dedff0;
+  --input: #c5c6dc;
+  --ring: #7057fc;
+  --brand-gradient: linear-gradient(115deg, #6045eb, #553bd2);
   --brand-mark-bg: #c43c30;
   --brand-mark-ink: #fff;
   --chart-1: oklch(0.87 0 0);
@@ -89,7 +86,7 @@
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
+  --radius: 0.9rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -101,28 +98,24 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: #ffb49f;
-  --primary-foreground: #442019;
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: #ffb49f;
-  --brand-title-gradient: linear-gradient(100deg, #ffba95, #ffb5d7 58%, #d8adff);
-  --brand-header-gradient: linear-gradient(110deg, #8e2929, #832047 60%, #4c1d95);
-  --brand-mark-bg: #ffb49f;
-  --brand-mark-ink: #442019;
+  color-scheme: dark;
+  --background: #12132a;
+  --foreground: #f5f4ff;
+  --card: #20213d;
+  --muted: #2b2c4b;
+  --muted-foreground: #c3c3dc;
+  --popover: #252642;
+  --popover-foreground: #f5f4ff;
+  --primary: #c4b9ff;
+  --primary-foreground: #231953;
+  --secondary: #3b3369;
+  --secondary-foreground: #ede8ff;
+  --accent: #39355b;
+  --accent-foreground: #eeeaff;
+  --destructive: #ff91a3;
+  --border: #424565;
+  --input: #767a9d;
+  --ring: #c4b9ff;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -180,73 +173,21 @@
 }
 
 @layer utilities {
-  .yuban-action {
+  .zhenda-action {
     background-image: var(--brand-gradient);
     color: #fff;
   }
-  .yuban-action:hover { filter: brightness(.95); }
-  .yuban-word-gradient {
-    background-image: var(--brand-title-gradient);
-    background-clip: text;
-    -webkit-background-clip: text;
-    color: transparent;
-  }
-  .yuban-hero-glow {
-    background: radial-gradient(ellipse at 20% 35%, #ffd17866, transparent 55%), radial-gradient(ellipse at 80% 30%, #ffb7d566, transparent 55%), radial-gradient(ellipse at 60% 75%, #c5afff44, transparent 55%);
-  }
-  .yuban-resume {
+  .zhenda-action:hover { filter: brightness(.95); }
+  .zhenda-resume {
     background: linear-gradient(115deg, color-mix(in srgb, var(--color-brand-500) 12%, var(--card)), color-mix(in srgb, #b92a68 10%, var(--card)), color-mix(in srgb, #7c3aed 8%, var(--card)));
   }
 }
 
-.yuban-mark rect { fill: var(--brand-mark-bg); }
-.yuban-mark path { stroke: var(--brand-mark-ink); }
-.yuban-brand-text { color: var(--primary); }
-.yuban-logo-inverse .yuban-mark rect { fill: #fff; }
-.yuban-logo-inverse .yuban-mark path { stroke: var(--brand-header-ink); }
-.yuban-logo-inverse .yuban-brand-text { color: #fff; }
-
-.yuban-header {
-  color: #fff;
-  background: var(--brand-header-gradient);
-  border-color: #ffffff38;
-  box-shadow: 0 4px 18px #c43c301c;
-}
-.yuban-header .yuban-nav-link { color: #fff; }
-.yuban-header .yuban-nav-link:hover { color: var(--brand-header-ink); background: #fff; }
-.yuban-header .yuban-header-action,
-.yuban-header .yuban-header-avatar {
-  color: var(--brand-header-ink);
-  background: #fff;
-  border-color: #fff;
-}
-.yuban-header .yuban-header-action:hover { background: #fff3ef; }
-.yuban-header .yuban-header-search,
-.yuban-header .yuban-header-search:hover,
-.yuban-header .yuban-header-search:focus {
-  color: #1e293b;
-  background: #fff;
-  border-color: #fff;
-  caret-color: #1e293b;
-  -webkit-text-fill-color: #1e293b;
-}
-.yuban-header .yuban-header-search::placeholder { color: #526070; opacity: 1; -webkit-text-fill-color: #526070; }
-.yuban-header .yuban-search-icon { color: #526070; }
-.yuban-header .yuban-mobile-menu { background: #00000012; border-color: #ffffff38; }
-.yuban-header .yuban-header-icon { color: #fff; }
-.yuban-header .yuban-header-icon:hover { color: var(--brand-header-ink); background: #fff; }
-.yuban-header :is(a,button):focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-.yuban-header .yuban-header-search:focus-visible { outline: 2px solid var(--brand-header-ink); outline-offset: -3px; }
+.zhenda-mark rect { fill: var(--brand-mark-bg); }
+.zhenda-mark path { fill: var(--brand-mark-ink); }
+.zhenda-brand-text { color: var(--primary); }
 
 /* Keep the existing grids, making semantic mode colors more visible. */
-.yuban-mode-icon { background: var(--mode-color); color: #fff; }
-.yuban-mode-tile { background: linear-gradient(140deg, color-mix(in srgb, var(--mode-color) 8%, var(--card)), var(--card) 90%); border-color: color-mix(in srgb, var(--mode-color) 30%, var(--border)); }
-.yuban-mode-tile .yuban-mode-icon { background: var(--mode-color); color: #fff; }
-
-@media (forced-colors: active) {
-  .yuban-word-gradient { background: none; color: CanvasText; }
-  .yuban-header { background: Canvas; color: CanvasText; }
-  .yuban-header .yuban-nav-link, .yuban-header .yuban-header-icon, .yuban-logo-inverse .yuban-brand-text { color: CanvasText; }
-}
-
-.yuban-closing { background: var(--brand-header-gradient); }
+.zhenda-mode-icon { background: var(--mode-color); color: #fff; }
+.zhenda-mode-tile { background: color-mix(in srgb, var(--mode-color) 6%, var(--card)); border-color: color-mix(in srgb, var(--mode-color) 30%, var(--border)); }
+.zhenda-mode-tile .zhenda-mode-icon { background: var(--mode-color); color: #fff; }

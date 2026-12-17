@@ -1,11 +1,11 @@
-# 📚 Yuban SelfLingo — Nền tảng học tập Flashcard thông minh
+# 📚 Zhenda — Nền tảng học tập Flashcard thông minh
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-black?style=for-the-badge&logo=vercel)](https://quizlet-clone-beta.vercel.app)
 [![Next.js](https://img.shields.io/badge/Next.js%2016-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
 [![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
 
-Yuban SelfLingo đồng hành cùng bạn tự học tiếng Trung, tiếng Anh và ôn kiến thức bằng flashcard, bài kiểm tra, nghe nói và hội thoại. Ứng dụng có thư viện học phần, thư mục và tiến độ học theo tài khoản.
+Zhenda đồng hành cùng bạn tự học tiếng Trung, tiếng Anh và ôn kiến thức bằng flashcard, bài kiểm tra, nghe nói và hội thoại. Ứng dụng có thư viện học phần, thư mục và tiến độ học theo tài khoản.
 
 🌐 **Trải nghiệm trực tiếp:** [https://quizlet-clone-beta.vercel.app](https://quizlet-clone-beta.vercel.app)
 
@@ -25,12 +25,12 @@ Yuban SelfLingo đồng hành cùng bạn tự học tiếng Trung, tiếng Anh 
 - ⚡ **Trò chơi Ghép thẻ (Match Game)**: Game ghép cặp thuật ngữ - định nghĩa tốc độ cao với đồng hồ bấm giờ mili-giây và bảng xếp hạng kỷ lục.
 
 ### 🌐 3. Khám phá & Cá nhân hóa
-- **Khám phá cộng đồng (Explore)**: Tìm kiếm học phần theo từ khóa và danh mục học tập (Tiếng Anh, CNTT, Y Dược, Khoa học...).
+- **Khám phá cộng đồng (Explore)**: Tìm theo tên học phần, lọc số thẻ, sắp xếp theo ngày tạo, tên hoặc số thẻ.
 - **Thư viện cá nhân (Dashboard)**: Quản lý toàn bộ học phần đã tạo, thống kê số lượng thẻ và học phần.
 - **Trang cá nhân (Profile)**: Xem các học phần công khai của từng thành viên.
 - **Xác thực (Authentication)**: Đăng nhập / đăng ký bằng email. Luồng Google OAuth có sẵn trong mã và cần bật provider trên Supabase; hiện ứng dụng báo rõ khi dịch vụ chưa được cấu hình.
 
-Nhận diện dùng bảng màu san hô → hồng → tím đã được chọn, giữ bố cục và các khóa lưu tiến độ cũ. Xem [quy chuẩn thương hiệu](docs/brand-direction.md), [kết quả kiểm tra phát hành](docs/yuban-release-checks.md) và [cấu hình thương hiệu cho xác thực](docs/auth-branding.md).
+Xem [giao diện Zhenda và ảnh kiểm thử](docs/zhenda-web.md). Website dùng phông Nunito, màu tím chàm và linh vật gấu trúc. Giữ các khóa lưu tiến độ cũ. Xem [quy chuẩn thương hiệu](docs/brand-direction.md), [kết quả kiểm tra phát hành](docs/yuban-release-checks.md) và [cấu hình thương hiệu cho xác thực](docs/auth-branding.md).
 
 ---
 

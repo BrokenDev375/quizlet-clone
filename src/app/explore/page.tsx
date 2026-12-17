@@ -1,161 +1,112 @@
 'use client'
 
-import { useState, useEffect, Suspense } from 'react'
+import { useEffect, useState, Suspense } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
+import { ArrowRight, ArrowUpDown, BookOpen, Search, X } from 'lucide-react'
 import { listSets } from '@/lib/api'
-import { FlashcardSet } from '@/types/database.types'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Compass, Search, ArrowRight } from 'lucide-react'
+import type { FlashcardSet } from '@/types/database.types'
 
-const CATEGORIES = [
-  'Tất cả',
-  'Tiếng Anh & Ngoại ngữ',
-  'Lập trình & CNTT',
-  'Y Dược & Y tế',
-  'Toán & Khoa học',
-  'Lịch sử & Xã hội',
+const sizes = [
+  { label: 'Tất cả', accepts: () => true },
+  { label: 'Dưới 20 thẻ', accepts: (count: number) => count < 20 },
+  { label: '20–50 thẻ', accepts: (count: number) => count >= 20 && count <= 50 },
+  { label: 'Trên 50 thẻ', accepts: (count: number) => count > 50 },
 ]
+const colors = ['cards', 'bulb', 'test', 'match']
 
-function ExploreContent() {
-  const searchParams = useSearchParams()
-  const initialQuery = searchParams.get('q') || ''
-
-  const [query, setQuery] = useState(initialQuery)
-  const [selectedCategory, setSelectedCategory] = useState('Tất cả')
-  const [sets, setSets] = useState<FlashcardSet[]>([])
-  const [loading, setLoading] = useState(true)
-
+function Catalog({ initial }: { initial: string }) {
+  const [query, setQuery] = useState(initial)
+  const [size, setSize] = useState(0)
+  const [sort, setSort] = useState('recent')
+  const [retry, setRetry] = useState(0)
+  const [result, setResult] = useState<{ query: string; sets?: FlashcardSet[] }>()
+  const keyword = query.trim()
   useEffect(() => {
     let active = true
-    listSets(query)
-      .then(data => {
-        if (!active) return
-        setSets(data.sets)
-      })
-      .catch(() => { if (active) setSets([]) })
-      .finally(() => { if (active) setLoading(false) })
-    return () => { active = false }
-  }, [query])
+    const timer = setTimeout(() => {
+      listSets(keyword)
+        .then(({ sets }) => { if (active) setResult({ query: keyword, sets }) })
+        .catch(() => { if (active) setResult({ query: keyword }) })
+    }, keyword ? 240 : 0)
+    return () => { clearTimeout(timer); active = false }
+  }, [keyword, retry])
+  const items = (result?.sets ?? []).filter(s => sizes[size].accepts(s.card_count ?? 0))
+  if (sort === 'title') items.sort((a, b) => a.title.localeCompare(b.title, 'vi', { numeric: true }))
+  if (sort === 'size') items.sort((a, b) => (b.card_count ?? 0) - (a.card_count ?? 0))
+  const pending = result?.query !== keyword
 
   return (
-    <div className="space-y-8">
-      {/* Top Banner */}
-      <div className="text-center max-w-2xl mx-auto space-y-3">
-        <div className="inline-flex size-12 rounded-2xl bg-gradient-to-tr from-brand-600 via-blue-500 to-cyan-400 items-center justify-center text-white shadow-lg shadow-brand-500/25">
-          <Compass className="size-6" />
+    <div className="wrap catalog">
+      <section className="page-intro">
+        <div>
+          <h1>Khám phá học phần</h1>
+          <p>Tìm bộ thẻ công khai do cộng đồng chia sẻ.</p>
+          <div className="site-search">
+            <Search size={21} aria-hidden />
+            <input type="text" aria-label="Tìm theo tên học phần" placeholder="Nhập tên học phần..."
+              value={query} onChange={e => setQuery(e.target.value)} />
+            {query && <button className="icon-button" aria-label="Xóa từ khóa" onClick={() => setQuery('')}><X size={19} /></button>}
+          </div>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-black tracking-tight">Khám phá học phần cộng đồng</h1>
-        <p className="text-sm text-muted-foreground">
-          Khám phá các bộ thẻ do cộng đồng chia sẻ và chọn chủ đề phù hợp với bạn
-        </p>
-
-        {/* Search Bar */}
-        <div className="relative max-w-lg mx-auto pt-2">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-          <Input
-            placeholder="Tìm theo chủ đề, từ khóa, môn học..."
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            className="pl-10 h-11 text-sm rounded-full bg-card shadow-sm border-border/80"
-          />
+        <Image width={192} height={182} src="/zhenda-panda.svg" alt="" loading="eager" unoptimized />
+      </section>
+      <div className="catalog-tools">
+        <div role="group" aria-label="Lọc theo số thẻ">
+          {sizes.map(({ label }, i) => (
+            <button key={label} aria-pressed={i === size} onClick={() => setSize(i)}>{label}</button>
+          ))}
         </div>
+        <label><ArrowUpDown size={17} aria-hidden />
+          <select value={sort} onChange={e => setSort(e.target.value)} aria-label="Sắp xếp học phần">
+            <option value="recent">Mới nhất</option>
+            <option value="size">Nhiều thẻ nhất</option>
+            <option value="title">Tên A–Z</option>
+          </select>
+        </label>
       </div>
-
-      {/* Category Pills */}
-      <div className="flex items-center justify-center gap-2 flex-wrap pb-2">
-        {CATEGORIES.map((cat) => (
-          <button
-            key={cat}
-            onClick={() => setSelectedCategory(cat)}
-            className={`px-4 py-1.5 rounded-full text-xs font-semibold transition ${
-              selectedCategory === cat
-                ? 'bg-brand-600 text-white shadow-sm'
-                : 'bg-muted/60 text-muted-foreground hover:text-foreground hover:bg-muted'
-            }`}
-          >
-            {cat}
-          </button>
+      <div className="section-heading">
+        <h2>{keyword ? 'Kết quả tìm kiếm' : 'Học phần cộng đồng'}</h2>
+        {!pending && result?.sets && <span aria-live="polite">{items.length} học phần</span>}
+      </div>
+      {pending ? <Loading /> : !result?.sets ? (
+        <div className="empty-panel" role="alert">
+          <p>Không tải được học phần. Kiểm tra kết nối rồi thử lại.</p>
+          <button className="z-button outline" onClick={() => { setResult(undefined); setRetry(retry + 1) }}>Thử lại</button>
+        </div>
+      ) : !items.length ? (
+        <div className="empty-panel" role="status">
+          <p>Chưa tìm thấy học phần phù hợp.</p>
+          {(query || size > 0) && <button className="z-button outline" onClick={() => { setQuery(''); setSize(0) }}>Xóa bộ lọc</button>}
+          <Link className="z-button primary" href="/sets/new">Tạo học phần mới</Link>
+        </div>
+      ) : <div className="catalog-grid">
+        {items.map(s => (
+          <Link key={s.id} href={`/sets/${s.id}`} className="catalog-item" data-mode={colors[s.id.charCodeAt(0) % colors.length]}>
+            <div className="cover"><BookOpen size={25} aria-hidden /></div>
+            <div className="min-w-0">
+              <h3 className="line-clamp-2">{s.title}</h3>
+              {s.description && <p className="line-clamp-1">{s.description}</p>}
+              <span>{s.card_count ?? 0} thẻ</span>
+            </div>
+            <ArrowRight className="ml-auto shrink-0" size={20} aria-hidden />
+          </Link>
         ))}
-      </div>
-
-      {/* Sets Grid */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold tracking-tight">
-            {query ? `Kết quả tìm kiếm cho "${query}"` : 'Học phần nổi bật'}
-          </h2>
-          <span className="text-xs text-muted-foreground">{sets.length} học phần</span>
-        </div>
-
-        {loading ? (
-          <div className="py-16 text-center">
-            <div className="inline-block size-8 border-4 border-brand-600 border-t-transparent rounded-full animate-spin" />
-            <p className="mt-4 text-sm text-muted-foreground">Đang tìm kiếm học phần...</p>
-          </div>
-        ) : sets.length === 0 ? (
-          <Card className="border-dashed border-2 p-12 text-center bg-card/40">
-            <CardContent className="space-y-3">
-              <p className="text-muted-foreground">Không tìm thấy học phần phù hợp.</p>
-              <Link href="/sets/new">
-                <Button size="sm" className="bg-brand-600 hover:bg-brand-700 text-white">
-                  Tạo học phần của riêng bạn
-                </Button>
-              </Link>
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {sets.map((s) => (
-              <Link key={s.id} href={`/sets/${s.id}`} className="group">
-                <Card className="border-border/80 bg-card hover:border-brand-500/50 hover:shadow-md transition duration-200 h-full flex flex-col justify-between">
-                  <CardContent className="p-5 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-brand-500/10 text-brand-600 dark:text-brand-400">
-                        {s.card_count} thuật ngữ
-                      </span>
-                    </div>
-
-                    <div>
-                      <h3 className="font-bold text-base text-foreground group-hover:text-brand-600 transition line-clamp-1">
-                        {s.title}
-                      </h3>
-                      {s.description && (
-                        <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
-                          {s.description}
-                        </p>
-                      )}
-                    </div>
-                  </CardContent>
-
-                  <div className="px-5 py-3 border-t border-border/40 flex items-center justify-end text-xs text-muted-foreground">
-                    <span className="text-brand-600 font-medium group-hover:translate-x-1 transition flex items-center gap-1">
-                      Học ngay <ArrowRight className="size-3.5" />
-                    </span>
-                  </div>
-                </Card>
-              </Link>
-            ))}
-          </div>
-        )}
-      </div>
+      </div>}
     </div>
   )
 }
 
+function Loading() {
+  return <p role="status" className="empty-panel">Đang tải học phần…</p>
+}
+
+function ExploreContent() {
+  const initial = useSearchParams().get('q') ?? ''
+  return <Catalog key={initial} initial={initial} />
+}
+
 export default function ExplorePage() {
-  return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <Suspense fallback={
-        <div className="py-16 text-center">
-          <div className="inline-block size-8 border-4 border-brand-600 border-t-transparent rounded-full animate-spin" />
-          <p className="mt-4 text-sm text-muted-foreground">Đang tải trang khám phá...</p>
-        </div>
-      }>
-        <ExploreContent />
-      </Suspense>
-    </div>
-  )
+  return <Suspense fallback={<Loading />}><ExploreContent /></Suspense>
 }
