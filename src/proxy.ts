@@ -19,6 +19,9 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(destination, 308)
   }
 
+  // APK và thông tin phiên bản là tệp công khai, không cần làm mới phiên.
+  if (pathname.startsWith('/android/releases/') || pathname.startsWith('/android/updates/')) return
+
   return updateSession(request)
 }
 
