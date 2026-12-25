@@ -12,6 +12,9 @@ export function Footer() {
           <Link href="/dashboard">Thư viện</Link>
           <Link href="/sets/new">Tạo học phần</Link>
           <Link href="/tai-ung-dung">Tải ứng dụng</Link>
+          <Link href="/ho-tro">Hỗ trợ</Link>
+          <Link href="/quyen-rieng-tu">Quyền riêng tư</Link>
+          <Link href="/xoa-tai-khoan">Xóa tài khoản</Link>
         </nav>
         <p>© {new Date().getFullYear()} {BRAND.name}</p>
       </div>

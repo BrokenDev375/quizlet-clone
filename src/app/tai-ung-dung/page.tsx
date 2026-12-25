@@ -7,11 +7,13 @@ import {
   Download,
   HardDrive,
   Info,
+  LifeBuoy,
   Package,
   RefreshCw,
   ShieldCheck,
   Smartphone,
   Sparkles,
+  Trash2,
 } from 'lucide-react'
 import { AndroidCopyHashButton } from '@/components/AndroidCopyHashButton'
 import {
@@ -269,6 +271,30 @@ export default async function AndroidDownloadPage() {
                 </li>
               </ol>
             </article>
+          </div>
+        </section>
+
+        {/* Support, Privacy & Account Deletion */}
+        <section className="download-section" aria-labelledby="download-support-heading">
+          <div className="download-card">
+            <h2 id="download-support-heading" className="info-card-title">Hỗ trợ, quyền riêng tư và dữ liệu tài khoản</h2>
+            <p className="download-muted">
+              Cần báo lỗi khi cài đặt, xem cách {BRAND.name} xử lý dữ liệu học tập hay tìm hiểu cách xóa dữ liệu và tài khoản?
+            </p>
+            <div className="support-links-row">
+              <Link href="/ho-tro" className="z-button outline">
+                <LifeBuoy size={18} aria-hidden />
+                <span>Hỗ trợ và báo lỗi</span>
+              </Link>
+              <Link href="/quyen-rieng-tu" className="z-button outline">
+                <ShieldCheck size={18} aria-hidden />
+                <span>Chính sách quyền riêng tư</span>
+              </Link>
+              <Link href="/xoa-tai-khoan" className="z-button outline">
+                <Trash2 size={18} aria-hidden />
+                <span>Hướng dẫn xóa tài khoản</span>
+              </Link>
+            </div>
           </div>
         </section>
       </div>

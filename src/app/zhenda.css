@@ -346,6 +346,13 @@ main [data-slot=card]:has(> [data-slot=card-content]:first-child.p-5) { padding:
 }
 
 /* Android download page */
+.deletion-confirm { display: flex; align-items: flex-start; gap: 12px; margin-block: 12px 20px; cursor: pointer; }
+.deletion-confirm input { margin-top: 5px; width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--primary); }
+.deletion-response { white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; background: var(--muted); border-radius: 12px; }
+#gui-yeu-cau { scroll-margin-top: 96px; }
+#gui-yeu-cau > div { display: flex; flex-direction: column; gap: 12px; }
+#gui-yeu-cau .z-button { white-space: normal; max-width: 100%; text-align: center; line-height: 1.4; }
+#gui-yeu-cau .z-button:disabled { cursor: not-allowed; opacity: .65; }
 .download-page { padding-block: 34px 68px; }
 .download-stack { display: flex; flex-direction: column; gap: 36px; }
 .download-hero { align-items: center; gap: 28px; }
@@ -423,4 +430,32 @@ main [data-slot=card]:has(> [data-slot=card-content]:first-child.p-5) { padding:
   .download-card { padding: 18px; }
   .download-actions { flex-direction: column; align-items: stretch; }
   .download-actions .z-button { width: 100%; }
+  .support-links-row { flex-direction: column; align-items: stretch; }
+  .support-links-row .z-button { width: 100%; }
+}
+
+/* Support, privacy, and account deletion pages */
+.info-page .z-button svg, .download-page .z-button svg { flex-shrink: 0; }
+.info-card-title { font-size: 1.25rem; font-weight: 900; letter-spacing: -.02em; }
+.support-links-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+.policy-table-wrap { overflow-x: auto; max-width: 100%; }
+.policy-table { width: 100%; border-collapse: collapse; font-size: .95rem; line-height: 1.55; }
+.policy-table th, .policy-table td {
+  text-align: left; vertical-align: top; padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.policy-table th {
+  font-weight: 850; color: var(--foreground);
+  background: var(--muted);
+}
+.policy-table tr:last-child td { border-bottom: none; }
+.policy-table td:first-child { font-weight: 700; color: var(--foreground); min-width: 160px; }
+.policy-table td:last-child { color: var(--muted-foreground); }
+.info-page a:not(.z-button) { color: var(--primary); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 560px) {
+  .policy-table, .policy-table tbody, .policy-table tr, .policy-table td { display: block; width: 100%; }
+  .policy-table thead { display: none; }
+  .policy-table tr { padding-block: 10px; border-bottom: 1px solid var(--border); }
+  .policy-table tr:last-child { border-bottom: none; }
+  .policy-table td { padding: 4px 0; border-bottom: none; min-width: 0; }
 }
