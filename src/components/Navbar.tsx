@@ -61,7 +61,7 @@ export function Navbar() {
   const nav = (
     <nav aria-label="Điều hướng chính">
       {[
-        ['/', 'Trang chủ'], ['/explore', 'Khám phá'], ['/dashboard', 'Thư viện'],
+        ['/', 'Trang chủ'], ['/explore', 'Khám phá'], ['/dashboard', 'Thư viện'], ['/tai-ung-dung', 'Tải ứng dụng'],
       ].map(([href, label]) => (
         <Link key={href} href={href} onClick={close} aria-current={path === href ? 'page' : undefined}>{label}</Link>
       ))}

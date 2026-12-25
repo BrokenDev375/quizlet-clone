@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowRight, Compass, Plus } from 'lucide-react'
+import { ArrowRight, Compass, Plus, Smartphone } from 'lucide-react'
 import { PracticeModes } from '@/components/PracticeModes'
 import { BRAND } from '@/lib/brand'
 
@@ -33,7 +33,10 @@ export default function Home() {
           <h2>Tự tạo bộ thẻ của bạn</h2>
           <p>Nhập từ vựng từ Excel hoặc tự viết từng thẻ với phiên âm và ví dụ.</p>
         </div>
-        <Link className="z-button" href="/sets/new"><Plus size={20} /> Tạo học phần</Link>
+        <div className="build-banner-actions">
+          <Link className="z-button" href="/sets/new"><Plus size={20} /> Tạo học phần</Link>
+          <Link className="z-button banner-secondary" href="/tai-ung-dung"><Smartphone size={20} /> Tải ứng dụng Android</Link>
+        </div>
       </section>
     </div>
   )
