@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "channel": "release",
+  "available": true,
+  "applicationId": "com.yuban.selflingo",
+  "versionCode": 24,
+  "versionName": "0.18.0",
+  "minSupportedVersion": 0,
+  "minSdk": 26,
+  "apkUrl": "https://zhenda-app.vercel.app/android/releases/0.18.0/Zhenda-0.18.0.apk",
+  "sha256": "eba39242b73b5af6df0d8971ed4812b78f3ddc2ed0e1ecca6a8667dca6c379c2",
+  "sizeBytes": 3046229,
+  "notes": "- Vào Cá nhân → Chuyển dữ liệu sang bản mới để lưu bộ thẻ, đề AI đã tải và tiến độ chờ đồng bộ vào tệp có mật khẩu.\n- Zhenda đọc lại tệp sau khi lưu. Hãy giữ tệp và mật khẩu cho đến khi khôi phục xong.\n- Trên bản mới, đăng nhập đúng tài khoản đã xuất tệp và khôi phục trước khi tải bộ thẻ hoặc bắt đầu học. Bạn có thể xem số lượng trước khi xác nhận.\n- Vào Cá nhân → Cập nhật ứng dụng để kiểm tra các bản phát hành tiếp theo."
+}
