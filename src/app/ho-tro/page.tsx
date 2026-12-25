@@ -152,7 +152,7 @@ export default function SupportPage() {
               </div>
               <h3>Làm sao kiểm tra tệp APK tải về có chính chủ không?</h3>
               <p className="download-muted">
-                Chỉ tải APK từ trang <Link href="/tai-ung-dung">Tải ứng dụng</Link> chính thức của {BRAND.name} và đối chiếu mã băm <strong>SHA-256</strong> với tệp <a href="/android/updates/release.json" target="_blank" rel="noopener noreferrer">release.json</a>. Khi cập nhật trong ứng dụng, {BRAND.name} tự kiểm tra cả SHA-256 lẫn chữ ký số trước khi mở trình cài Android.
+                Chỉ tải APK từ trang <Link href="/tai-ung-dung">Tải ứng dụng</Link> chính thức của {BRAND.name}. Nếu muốn kiểm tra tệp đã tải, bạn có thể xem mã SHA-256 trong mục <strong>Thông tin kỹ thuật</strong>. Khi cập nhật trong ứng dụng, {BRAND.name} tự kiểm tra tệp và chữ ký trước khi mở trình cài Android.
               </p>
             </article>
           </div>

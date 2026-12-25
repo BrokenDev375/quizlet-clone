@@ -373,7 +373,7 @@ main [data-slot=card]:has(> [data-slot=card-content]:first-child.p-5) { padding:
 .download-unavailable-head { display: flex; align-items: center; gap: 8px; color: var(--foreground); font-size: 1.05rem; }
 .download-unavailable p { margin-top: 8px; font-size: .97rem; color: var(--muted-foreground); }
 .download-section { display: flex; flex-direction: column; gap: 18px; }
-.release-meta-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.release-meta-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .release-meta-card {
   background: var(--card); border: 1px solid var(--border); border-radius: 20px;
   padding: 18px 20px; box-shadow: var(--lift); display: flex; flex-direction: column; gap: 8px;
@@ -384,8 +384,7 @@ main [data-slot=card]:has(> [data-slot=card-content]:first-child.p-5) { padding:
   font-weight: 800; color: var(--muted-foreground);
 }
 .release-meta-card dd { display: flex; flex-direction: column; gap: 4px; }
-.release-meta-card dd strong, .release-meta-card dd code { font-size: 1.08rem; font-weight: 900; color: var(--foreground); }
-.release-meta-card dd span { font-size: .88rem; color: var(--muted-foreground); }
+.release-meta-card dd strong { font-size: 1.08rem; font-weight: 900; color: var(--foreground); }
 .download-card {
   background: var(--card); border: 1px solid var(--border); border-radius: 22px;
   padding: 22px 24px; box-shadow: var(--lift); display: flex; flex-direction: column; gap: 12px;
@@ -393,12 +392,16 @@ main [data-slot=card]:has(> [data-slot=card-content]:first-child.p-5) { padding:
 }
 .download-card h3 { font-size: 1.2rem; font-weight: 900; letter-spacing: -.02em; }
 .download-muted { color: var(--muted-foreground); font-size: .95rem; line-height: 1.55; }
+.download-technical { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding-inline: 18px; overflow-wrap: anywhere; }
+.download-technical summary { padding-block: 15px; cursor: pointer; color: var(--primary); font-weight: 800; }
+.download-technical > :not(summary) { margin-bottom: 14px; }
+.download-technical > a { display: inline-block; color: var(--primary); text-decoration: underline; }
 .checksum-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .checksum-title { display: flex; align-items: center; gap: 8px; color: var(--primary); }
 .checksum-title h3 { color: var(--foreground); }
 .download-copy-row { display: inline-flex; align-items: center; }
 .download-copy-btn { padding: 8px 16px; font-size: .92rem; }
-.checksum-code, .checksum-cmd {
+.checksum-code {
   display: block; padding: 12px 14px; border-radius: 12px;
   background: var(--muted); color: var(--foreground);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -419,9 +422,6 @@ main [data-slot=card]:has(> [data-slot=card-content]:first-child.p-5) { padding:
   color: color-mix(in srgb, #7c4d00 85%, var(--foreground));
 }
 .dark .guide-badge.warn { color: #ffd97d; }
-@media (max-width: 960px) {
-  .release-meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 @media (max-width: 700px) {
   .download-page { padding-block: 20px 44px; }
   .download-mascot { display: none; }

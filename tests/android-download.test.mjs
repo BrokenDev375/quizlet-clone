@@ -75,6 +75,27 @@ test('/tai-ung-dung renders release 0.19.0 details for logged-out visitors', asy
   assert.match(html, /Chuyển dữ liệu sang bản mới/)
 })
 
+test('desktop prioritizes web, Android prioritizes APK, and both collapse optional details', async () => {
+  for (const [agent, android] of [['Windows NT 10.0; Win64; x64', false], ['Linux; Android 14', true]]) {
+    const res = await fetch(base + '/tai-ung-dung', { headers: { 'User-Agent': 'Mozilla/5.0 (' + agent + ')' } })
+    assert.equal(res.status, 200)
+    const html = await res.text()
+    assert.doesNotMatch(html, /PowerShell|Get-FileHash|Windows/)
+    const actions = html.match(/<div class="download-actions">([\s\S]*?)<\/div>/)?.[1]
+    assert.ok(actions)
+    assert.match(actions, /href="\/explore"/)
+    assert.match(actions, /Tải cho Android \(APK\)/)
+    assert.match(actions, /Học ngay trên web/)
+    assert.equal(actions.indexOf('Tải cho Android') < actions.indexOf('Học ngay trên web'), android)
+    assert.match(actions.split('</a>')[0], /class="z-button primary download-cta"/)
+    if (!android) assert.match(html, /trình duyệt mà không cần cài đặt/)
+    const details = html.match(/<details class="download-technical">[\s\S]*?<\/details>/)?.[0]
+    assert.ok(details?.includes('<summary>Thông tin kỹ thuật</summary>'))
+    assert.ok(details.includes(EXPECTED_SHA256))
+    assert.ok(details.includes('Sao chép SHA-256'))
+  }
+})
+
 test('local APK download endpoint serves exact bytes and SHA-256 without login redirect', async () => {
   const res = await fetch(`${base}/android/releases/0.19.0/Zhenda-0.19.0.apk`, { redirect: 'manual' })
   assert.equal(res.status, 200)

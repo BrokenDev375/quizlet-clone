@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { headers } from 'next/headers'
 import Image from 'next/image'
 import Link from 'next/link'
 import {
@@ -8,7 +9,7 @@ import {
   HardDrive,
   Info,
   LifeBuoy,
-  Package,
+  Monitor,
   RefreshCw,
   ShieldCheck,
   Smartphone,
@@ -37,6 +38,13 @@ export const metadata: Metadata = {
 
 export default async function AndroidDownloadPage() {
   const state = await readAndroidRelease()
+  const isAndroid = /\bAndroid\b/i.test((await headers()).get('user-agent') ?? '')
+  const webButton = (
+    <Link href="/explore" className={isAndroid ? 'z-button outline' : 'z-button primary download-cta'}>
+      <Compass size={19} aria-hidden />
+      <span>Học ngay trên web</span>
+    </Link>
+  )
 
   return (
     <div className="download-page">
@@ -45,28 +53,28 @@ export default async function AndroidDownloadPage() {
         <section className="page-intro download-hero" aria-labelledby="download-heading">
           <div className="download-hero-copy">
             <span className="download-pill">
-              <Smartphone size={16} aria-hidden />
-              Android chính thức (APK)
+              {isAndroid ? <Smartphone size={16} aria-hidden /> : <Monitor size={16} aria-hidden />}
+              {isAndroid ? 'Ứng dụng Android' : 'Web và Android'}
             </span>
-            <h1 id="download-heading">Tải {BRAND.name} cho Android</h1>
+            <h1 id="download-heading">{isAndroid ? `Tải ${BRAND.name} cho Android` : `Học cùng ${BRAND.name} trên web`}</h1>
             <p>
-              Dùng chung tài khoản, học phần, thư mục và tiến độ với website {BRAND.name}. Hỗ trợ tải bộ thẻ về máy để ôn tập khi không có mạng và tự động đồng bộ khi kết nối lại.
+              {isAndroid
+                ? 'Tải bộ thẻ về điện thoại để học khi không có mạng. Dùng cùng tài khoản trên web để tiếp tục học trên máy tính.'
+                : 'Trên máy tính, bạn có thể học ngay trong trình duyệt mà không cần cài đặt. Nếu muốn học ngoại tuyến trên điện thoại Android, hãy mở trang này trên điện thoại để tải ứng dụng.'}
             </p>
 
             {state.status === 'available' ? (
               <div className="download-actions">
+                {!isAndroid && webButton}
                 <a
                   href={state.release.apkUrl}
                   download={`Zhenda-${state.release.versionName}.apk`}
-                  className="z-button primary download-cta"
+                  className={isAndroid ? 'z-button primary download-cta' : 'z-button outline'}
                 >
                   <Download size={20} aria-hidden />
-                  <span>Tải {BRAND.name} {state.release.versionName} (APK)</span>
+                  <span>Tải cho Android (APK)</span>
                 </a>
-                <Link href="/explore" className="z-button outline">
-                  <Compass size={19} aria-hidden />
-                  <span>Dùng trên web</span>
-                </Link>
+                {isAndroid && webButton}
               </div>
             ) : (
               <div className="download-unavailable" role="status">
@@ -111,10 +119,7 @@ export default async function AndroidDownloadPage() {
             <>
               <section className="download-section" aria-labelledby="release-info-heading">
                 <div className="section-heading">
-                  <h2 id="release-info-heading">Thông tin bản phát hành</h2>
-                  <a href="/android/updates/release.json" target="_blank" rel="noopener noreferrer">
-                    Xem tệp release.json
-                  </a>
+                  <h2 id="release-info-heading">Ứng dụng Android</h2>
                 </div>
 
                 <dl className="release-meta-grid">
@@ -125,7 +130,6 @@ export default async function AndroidDownloadPage() {
                     </dt>
                     <dd>
                       <strong>{release.versionName}</strong>
-                      <span>Mã phiên bản (versionCode): {release.versionCode}</span>
                     </dd>
                   </div>
 
@@ -136,7 +140,6 @@ export default async function AndroidDownloadPage() {
                     </dt>
                     <dd>
                       <strong>{androidVersionLabel(release.minSdk)}</strong>
-                      <span>Tương thích điện thoại Android hiện đại</span>
                     </dd>
                   </div>
 
@@ -147,41 +150,32 @@ export default async function AndroidDownloadPage() {
                     </dt>
                     <dd>
                       <strong>{size.compact}</strong>
-                      <span>Chính xác: {size.exactBytes}</span>
-                    </dd>
-                  </div>
-
-                  <div className="release-meta-card">
-                    <dt>
-                      <Package size={16} aria-hidden />
-                      Định danh gói
-                    </dt>
-                    <dd>
-                      <code>{release.applicationId}</code>
-                      <span>Kênh phát hành: {release.channel}</span>
                     </dd>
                   </div>
                 </dl>
 
-                {/* SHA-256 Integrity Panel */}
-                <div className="download-card checksum-card">
+                <details className="download-technical">
+                  <summary>Thông tin kỹ thuật</summary>
                   <div className="checksum-head">
                     <div className="checksum-title">
                       <ShieldCheck size={20} aria-hidden />
-                      <h3>Mã kiểm tra toàn vẹn SHA-256</h3>
+                      <h3>Mã kiểm tra SHA-256</h3>
                     </div>
                     <AndroidCopyHashButton value={release.sha256} />
                   </div>
+                  <p className="download-muted">
+                    Mã này dùng để kiểm tra tệp APK đã tải. Bạn không cần nhập mã khi cài đặt.
+                  </p>
                   <code className="checksum-code" data-testid="release-sha256">
                     {release.sha256}
                   </code>
                   <p className="download-muted">
-                    Sau khi tải trên máy tính Windows, bạn có thể đối chiếu mã băm bằng PowerShell:
+                    {release.applicationId} · Mã phiên bản {release.versionCode} · {size.exactBytes} · Kênh {release.channel}
                   </p>
-                  <code className="checksum-cmd">
-                    {`Get-FileHash -Algorithm SHA256 -LiteralPath "Zhenda-${release.versionName}.apk"`}
-                  </code>
-                </div>
+                  <a href="/android/updates/release.json" target="_blank" rel="noopener noreferrer">
+                    Xem tệp release.json
+                  </a>
+                </details>
 
                 {/* Release Notes */}
                 {release.notes.length > 0 && (
@@ -202,7 +196,7 @@ export default async function AndroidDownloadPage() {
         {/* Installation & Update Guides */}
         <section className="download-section" aria-labelledby="guide-heading">
           <div className="section-heading">
-            <h2 id="guide-heading">Hướng dẫn cài đặt và cập nhật</h2>
+            <h2 id="guide-heading">Cài đặt và cập nhật trên Android</h2>
           </div>
 
           <div className="guide-grid">
@@ -214,7 +208,7 @@ export default async function AndroidDownloadPage() {
               <h3>Cách cài đặt trên điện thoại Android</h3>
               <ol className="download-steps">
                 <li>
-                  Bấm nút tải tệp <strong>.apk</strong> phía trên (trình duyệt có thể hỏi xác nhận tải tệp APK, chọn <strong>Vẫn tải xuống</strong>).
+                  Trên điện thoại Android, mở trang này tại <strong>zhenda-app.vercel.app</strong> và chọn <strong>Tải cho Android (APK)</strong> khi có bản tải.
                 </li>
                 <li>
                   Mở tệp vừa tải trong thông báo hoàn tất hoặc ứng dụng <strong>Tệp / Tải xuống (Downloads)</strong>.
