@@ -42,7 +42,8 @@ test('public /ho-tro, /quyen-rieng-tu, and /xoa-tai-khoan pages render for logge
   assert.equal(supportRes.status, 200)
   const supportHtml = await supportRes.text()
   assert.match(supportHtml, /Hỗ trợ và báo lỗi/)
-  assert.match(supportHtml, /https:\/\/github\.com\/BrokenDev375\/quizlet-clone\/issues/)
+  assert.ok(supportHtml.includes('href="https://github.com/BrokenDev375/zhenda-web/issues"'))
+  assert.ok(supportHtml.includes('href="https://github.com/BrokenDev375/zhenda-web/issues/new?title='))
   assert.match(supportHtml, /Cập nhật ứng dụng/)
   assert.doesNotMatch(supportHtml, /mailto:/i)
 
