@@ -33,16 +33,26 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
 
-  // Các route yêu cầu đăng nhập
+  const { pathname } = request.nextUrl
+  const isAuthPage = pathname === '/login' || pathname === '/signup'
+  const isNavigation = request.method === 'GET' || request.method === 'HEAD'
   const protectedRoutes = ['/dashboard', '/sets/new']
   const isProtected = protectedRoutes.some((route) =>
-    request.nextUrl.pathname.startsWith(route)
+    pathname.startsWith(route)
   )
 
-  if (isProtected && !user) {
+  if ((user && isAuthPage && isNavigation) || (!user && isProtected)) {
     const url = request.nextUrl.clone()
-    url.pathname = '/login'
-    return NextResponse.redirect(url)
+    url.pathname = user ? '/dashboard' : '/login'
+    if (user) url.search = ''
+
+    const redirect = NextResponse.redirect(url)
+    // getUser có thể vừa làm mới hoặc xóa cookie phiên.
+    for (const cookie of supabaseResponse.cookies.getAll()) {
+      redirect.cookies.set(cookie)
+    }
+    redirect.headers.set('Cache-Control', 'private, no-store')
+    return redirect
   }
 
   return supabaseResponse

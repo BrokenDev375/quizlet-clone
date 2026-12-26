@@ -31,6 +31,9 @@ const stub = createServer(async (req, res) => {
   }
   const bearer = req.headers.authorization
   if (url.pathname === '/auth/v1/token' || url.pathname === '/auth/v1/signup') {
+    if (payload.refresh_token === 'expired') {
+      return send({ code: 'refresh_token_not_found', message: 'Invalid refresh token' }, 400)
+    }
     if (payload.password === 'wrong') return send({ message: 'Invalid login credentials' }, 400)
     if (payload.email === 'confirm@example.com') return send(session.user)
     return send({ ...session, expires_in: 3600, token_type: 'bearer' })
@@ -109,6 +112,52 @@ test('legacy web links keep their path and query without redirecting Android or 
   const callback = await legacy('/auth/callback')
   assert.equal(callback.statusCode, 307)
   assert.equal(new URL(callback.headers.location, base).pathname, '/login')
+})
+
+function page(path, sessionCookie, method = 'GET') {
+  return fetch(base + path, {
+    method, redirect: 'manual', headers: sessionCookie ? { cookie: sessionCookie } : {},
+  })
+}
+
+function expiredCookie(refreshToken) {
+  const expired = { ...session, expires_at: Math.floor(Date.now() / 1000) - 60, refresh_token: refreshToken }
+  return 'sb-127-auth-token=base64-' + Buffer.from(JSON.stringify(expired)).toString('base64url')
+}
+
+test('signed-in visitors skip both auth pages and reach the dashboard without auth query parameters', async () => {
+  for (const path of ['/login', '/signup', '/login?error=oauth_error&next=/signup']) {
+    const response = await page(path, cookie)
+    assert.equal(response.status, 307)
+    const target = new URL(response.headers.get('location'), base)
+    assert.equal(target.pathname, '/dashboard')
+    assert.equal(target.search, '')
+    assert.match(response.headers.get('cache-control'), /no-store/)
+  }
+  assert.equal((await page('/login', cookie, 'HEAD')).status, 307)
+  assert.equal((await page('/dashboard', cookie)).status, 200)
+})
+
+test('guests and expired sessions can open auth forms but must sign in for protected pages', async () => {
+  for (const sessionCookie of [undefined, expiredCookie('expired')]) {
+    for (const path of ['/login', '/signup']) {
+      assert.equal((await page(path, sessionCookie)).status, 200)
+    }
+    for (const path of ['/dashboard', '/sets/new']) {
+      const response = await page(path, sessionCookie)
+      assert.equal(response.status, 307)
+      assert.equal(new URL(response.headers.get('location'), base).pathname, '/login')
+    }
+  }
+})
+
+test('a renewed Supabase session reaches the browser with the redirect', async () => {
+  const response = await page('/login', expiredCookie('renewable'))
+  assert.equal(response.status, 307)
+  assert.equal(new URL(response.headers.get('location'), base).pathname, '/dashboard')
+  const renewed = response.headers.getSetCookie().find(value => value.startsWith('sb-127-auth-token=base64-'))
+  assert.ok(renewed)
+  assert.equal((await page('/dashboard', renewed.split(';')[0])).status, 200)
 })
 
 test('guest can read public sets, private operations and AI require authentication', async () => {
